@@ -1,0 +1,8 @@
+Part_Number,Description,Quantity,Unit_Price,Supplier
+TEST-001,Test Component 1,10,5.50,Supplier A
+TEST-002,Test Component 2,20,3.25,Supplier B
+TEST-003,Test Component 3,15,7.80,Supplier C
+TEST-004,Test Component 4,5,12.00,Supplier A
+TEST-005,Test Component 5,8,9.75,Supplier D
+TEST-006,New Component,12,6.40,Supplier E
+TEST-007,Another Component,25,2.10,Supplier B

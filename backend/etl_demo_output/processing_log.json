@@ -1,0 +1,21 @@
+{
+  "timestamp": "2025-08-23T14:43:46.217413",
+  "input_rows": 6,
+  "output_rows": 5,
+  "duplicates_removed": 1,
+  "validation_issues": 1,
+  "columns": [
+    "part_number",
+    "description",
+    "quantity",
+    "price",
+    "supplier"
+  ],
+  "data_types": {
+    "part_number": "object",
+    "description": "object",
+    "quantity": "float64",
+    "price": "float64",
+    "supplier": "object"
+  }
+}

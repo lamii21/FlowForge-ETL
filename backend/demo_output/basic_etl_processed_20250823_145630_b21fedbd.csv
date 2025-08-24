@@ -1,0 +1,12 @@
+part_number,description,quantity,unit_price,supplier,category
+YZ-CONN-001,Automotive Connector 12-pin,25.0,12.5,Yazaki Europe,Connectors
+YZ-WIRE-002,Wire Harness 2.5mm²,100.0,0.85,Sumitomo Electric,Wiring
+YZ-TERM-003,Terminal Block 6-way,50.0,3.25,TE Connectivity,Terminals
+YZ-RELAY-004,Relay 12V 40A,10.0,8.75,Panasonic,Relays
+YZ-FUSE-005,Fuse 15A Mini,20.0,1.2,Littelfuse,Protection
+YZ-CONN-006,Connector Housing 8-pin,30.0,6.8,Molex,Connectors
+YZ-WIRE-007,Wire AWG 16 Red,200.0,0.45,Sumitomo Electric,Wiring
+YZ-TERM-008,Terminal Ring 6mm,75.0,0.95,TE Connectivity,Terminals
+YZ-SWITCH-009,Toggle Switch SPDT,5.0,15.3,C&K,Switches
+,Unknown Part,0.0,0.0,,Unknown
+YZ-INVALID,Invalid Part,-10.0,0.0,Unknown Supplier,Invalid

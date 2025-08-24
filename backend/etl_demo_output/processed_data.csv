@@ -1,0 +1,6 @@
+part_number,description,quantity,price,supplier
+P001,Connector A,10.0,1.5,Supplier 1
+P002,Wire B,20.0,0.75,Supplier 2
+P003,Terminal C,15.0,2.25,Supplier 1
+P004,Relay D,5.0,12.0,Supplier 3
+,Unknown,0.0,0.0,

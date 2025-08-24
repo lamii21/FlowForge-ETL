@@ -1,0 +1,5 @@
+part_number,quantity,project,part_id,standard_cost,approved_supplier,quality_rating
+YZ-CONN-001,25,Project A,YZ-CONN-001,12.0,Yazaki Europe,A
+YZ-WIRE-002,100,Project B,YZ-WIRE-002,0.8,Sumitomo Electric,A
+YZ-TERM-003,50,Project A,YZ-TERM-003,3.0,TE Connectivity,B
+YZ-UNKNOWN,10,Project C,,,,

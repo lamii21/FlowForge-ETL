@@ -1,0 +1,19 @@
+{
+  "timestamp": "2025-08-23T15:07:48.954407",
+  "metrics": {
+    "total_rows": 12,
+    "processed_rows": 11,
+    "duplicates_removed": 1,
+    "validation_errors": 3,
+    "processing_time_seconds": 0.385218
+  },
+  "validation_errors": [
+    "Column 'part_number' has 1 empty values",
+    "Found 1 negative quantities",
+    "Found 2 zero or negative prices"
+  ],
+  "processing_summary": {
+    "success": false,
+    "data_quality_score": 70
+  }
+}

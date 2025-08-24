@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowForge ETL - Admin Dashboard | Yazaki Group</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --yazaki-red: #C41E3A;
+            --yazaki-blue: #1B365D;
+            --yazaki-gold: #FFD700;
+            --yazaki-gray: #F8F9FA;
+            --success-green: #28a745;
+            --warning-orange: #ffc107;
+            --info-blue: #17a2b8;
+            --danger-red: #dc3545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--yazaki-gray) 0%, #e2e8f0 50%, #cbd5e0 100%);
+            color: #333;
+            min-height: 100vh;
+            position: relative;
+            margin: 0;
+        }
+
+        /* FlowForge ETL Background Pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(196, 30, 58, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(27, 54, 93, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(255, 215, 0, 0.03) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, var(--yazaki-blue) 0%, var(--yazaki-red) 100%);
+            color: white;
+            padding: 25px 30px;
+            box-shadow:
+                0 4px 20px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .admin-header > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-title h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--yazaki-red), var(--yazaki-blue));
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 6px 16px rgba(0, 0, 0, 0.15),
+                0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow:
+                0 8px 25px rgba(0, 0, 0, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            border-left: 5px solid var(--yazaki-red);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 12px 35px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-title {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            color: var(--yazaki-red);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--yazaki-blue);
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .stat-change.positive {
+            color: #22543d;
+        }
+
+        .stat-change.negative {
+            color: #742a2a;
+        }
+
+        .admin-tabs {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow:
+                0 8px 25px rgba(0, 0, 0, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-nav {
+            display: flex;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 22px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            font-family: inherit;
+        }
+
+        .tab-button::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--yazaki-red), var(--yazaki-blue));
+            transform: scaleX(0);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-button.active {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--yazaki-blue);
+            font-weight: 600;
+        }
+
+        .tab-button.active::before {
+            transform: scaleX(1);
+        }
+
+        .tab-button:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.5);
+            color: var(--yazaki-blue);
+        }
+
+        .tab-content {
+            padding: 30px;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 18px 20px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, var(--yazaki-gray) 0%, #e2e8f0 100%);
+            font-weight: 600;
+            color: var(--yazaki-blue);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table tr {
+            transition: all 0.2s ease;
+        }
+
+        .data-table tr:hover {
+            background: linear-gradient(135deg, var(--yazaki-gray) 0%, #f1f5f9 100%);
+            transform: translateX(2px);
+        }
+
+        .data-table tr:nth-child(even) {
+            background: rgba(248, 250, 252, 0.5);
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 25px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-active {
+            background: linear-gradient(135deg, #f0fff4, #dcfce7);
+            color: var(--success-green);
+            border-color: #9ae6b4;
+        }
+
+        .status-active::before {
+            background: var(--success-green);
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            color: var(--warning-orange);
+            border-color: #f6cc8f;
+        }
+
+        .status-pending::before {
+            background: var(--warning-orange);
+        }
+
+        .status-inactive {
+            background: linear-gradient(135deg, #fed7d7, #fecaca);
+            color: var(--yazaki-red);
+            border-color: #feb2b2;
+        }
+
+        .status-inactive::before {
+            background: var(--yazaki-red);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-success {
+            background: var(--success-green);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--yazaki-red);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning-orange);
+            color: white;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-bottom: 25px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #f8fafc;
+            font-family: inherit;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--yazaki-red);
+            background: white;
+            box-shadow:
+                0 0 0 4px rgba(196, 30, 58, 0.1),
+                0 4px 12px rgba(196, 30, 58, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #cbd5e0;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                backdrop-filter: blur(0px);
+            }
+            to {
+                opacity: 1;
+                backdrop-filter: blur(8px);
+            }
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 35px;
+            border-radius: 20px;
+            max-width: 550px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow:
+                0 25px 50px rgba(0, 0, 0, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: modalSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-20px) scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--yazaki-blue);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--yazaki-blue);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #f8fafc;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--yazaki-red);
+            background: white;
+            box-shadow:
+                0 0 0 4px rgba(196, 30, 58, 0.1),
+                0 4px 12px rgba(196, 30, 58, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 20px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tab-nav {
+                flex-direction: column;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="header-content">
+            <div class="header-title">
+                <i class="fas fa-rocket" style="font-size: 1.8rem; margin-right: 15px; color: var(--yazaki-gold);"></i>
+                <div>
+                    <h1 style="margin: 0; font-size: 1.8rem; font-weight: 700;">FlowForge ETL</h1>
+                    <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">Admin Dashboard - Yazaki Group</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span id="adminName">Administrator</span>
+                <a href="yazaki_homepage.html" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Main System
+                </a>
+                <button onclick="logout()" class="btn btn-secondary">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Container -->
+    <div class="admin-container">
+        <!-- Dashboard Statistics -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Total Users</span>
+                    <i class="fas fa-users stat-icon"></i>
+                </div>
+                <div class="stat-value" id="totalUsers">0</div>
+                <div class="stat-change positive" id="usersChange">+0 this month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Pending Requests</span>
+                    <i class="fas fa-clock stat-icon"></i>
+                </div>
+                <div class="stat-value" id="pendingRequests">0</div>
+                <div class="stat-change" id="requestsChange">Awaiting approval</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Active Sessions</span>
+                    <i class="fas fa-wifi stat-icon"></i>
+                </div>
+                <div class="stat-value" id="activeSessions">0</div>
+                <div class="stat-change positive" id="sessionsChange">Currently online</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">System Activity</span>
+                    <i class="fas fa-chart-line stat-icon"></i>
+                </div>
+                <div class="stat-value" id="systemActivity">0</div>
+                <div class="stat-change" id="activityChange">Actions today</div>
+            </div>
+        </div>
+
+        <!-- Admin Tabs -->
+        <div class="admin-tabs">
+            <div class="tab-nav">
+                <button class="tab-button active" onclick="showTab('users')">
+                    <i class="fas fa-users"></i> User Management
+                </button>
+                <button class="tab-button" onclick="showTab('requests')">
+                    <i class="fas fa-user-plus"></i> Access Requests
+                </button>
+                <button class="tab-button" onclick="showTab('activity')">
+                    <i class="fas fa-history"></i> System Activity
+                </button>
+                <button class="tab-button" onclick="showTab('settings')">
+                    <i class="fas fa-cog"></i> System Settings
+                </button>
+            </div>
+
+            <div class="tab-content">
+                <!-- Users Tab -->
+                <div id="usersTab" class="tab-panel active">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>User Management</h3>
+                        <button class="btn btn-primary" onclick="showAddUserModal()">
+                            <i class="fas fa-plus"></i> Add User
+                        </button>
+                    </div>
+                    
+                    <input type="text" class="search-box" placeholder="Search users..." 
+                           onkeyup="filterUsers(this.value)">
+                    
+                    <div id="usersTableContainer">
+                        <!-- Users table will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Requests Tab -->
+                <div id="requestsTab" class="tab-panel">
+                    <h3>Access Requests</h3>
+                    <p style="color: #666; margin-bottom: 20px;">Review and approve user access requests</p>
+                    
+                    <div id="requestsTableContainer">
+                        <!-- Requests table will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Activity Tab -->
+                <div id="activityTab" class="tab-panel">
+                    <h3>System Activity Log</h3>
+                    <p style="color: #666; margin-bottom: 20px;">Monitor all system activities and user actions</p>
+                    
+                    <input type="text" class="search-box" placeholder="Search activity logs..." 
+                           onkeyup="filterActivity(this.value)">
+                    
+                    <div id="activityTableContainer">
+                        <!-- Activity table will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div id="settingsTab" class="tab-panel">
+                    <h3>System Settings</h3>
+                    <p style="color: #666; margin-bottom: 30px;">Configure FlowForge ETL system settings</p>
+                    
+                    <div style="display: grid; gap: 30px;">
+                        <div class="stat-card">
+                            <h4 style="margin-bottom: 15px;">Security Settings</h4>
+                            <div class="form-group">
+                                <label class="form-label">Session Timeout (minutes)</label>
+                                <input type="number" class="form-input" value="60" min="15" max="480">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Password Requirements</label>
+                                <select class="form-input">
+                                    <option>Standard (8+ characters)</option>
+                                    <option>Strong (12+ characters, mixed case, numbers)</option>
+                                    <option>Enterprise (16+ characters, special chars)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <h4 style="margin-bottom: 15px;">System Maintenance</h4>
+                            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                                <button class="btn btn-warning" onclick="clearSystemLogs()">
+                                    <i class="fas fa-trash"></i> Clear Old Logs
+                                </button>
+                                <button class="btn btn-primary" onclick="exportSystemData()">
+                                    <i class="fas fa-download"></i> Export Data
+                                </button>
+                                <button class="btn btn-danger" onclick="resetSystem()">
+                                    <i class="fas fa-refresh"></i> Reset System
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New User</h3>
+                <button class="close-btn" onclick="closeModal('addUserModal')">&times;</button>
+            </div>
+            
+            <form onsubmit="addUser(event)">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="newUserName" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="newUserEmail" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="newUserPassword" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <select id="newUserRole" class="form-input" required>
+                        <option value="user">User</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                
+                <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addUserModal')">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add User
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Authentication state management
+        let authState = {
+            users: JSON.parse(localStorage.getItem('flowforge_users') || '[]'),
+            accessRequests: JSON.parse(localStorage.getItem('flowforge_requests') || '[]'),
+            currentUser: JSON.parse(localStorage.getItem('flowforge_current_user') || 'null'),
+            systemLogs: JSON.parse(localStorage.getItem('flowforge_logs') || '[]')
+        };
+
+        // Check admin access
+        function checkAdminAccess() {
+            if (!authState.currentUser || authState.currentUser.role !== 'admin') {
+                window.location.href = 'auth.html';
+                return false;
+            }
+            return true;
+        }
+
+        // Save authentication state
+        function saveAuthState() {
+            localStorage.setItem('flowforge_users', JSON.stringify(authState.users));
+            localStorage.setItem('flowforge_requests', JSON.stringify(authState.accessRequests));
+            localStorage.setItem('flowforge_current_user', JSON.stringify(authState.currentUser));
+            localStorage.setItem('flowforge_logs', JSON.stringify(authState.systemLogs));
+        }
+
+        // Log activity
+        function logActivity(action, details = '') {
+            const logEntry = {
+                id: Date.now().toString(),
+                userId: authState.currentUser.id,
+                userName: authState.currentUser.name,
+                action,
+                details,
+                timestamp: new Date().toISOString(),
+                ip: 'localhost'
+            };
+            authState.systemLogs.unshift(logEntry);
+            
+            if (authState.systemLogs.length > 1000) {
+                authState.systemLogs = authState.systemLogs.slice(0, 1000);
+            }
+            
+            saveAuthState();
+            updateDashboard();
+        }
+
+        // Initialize admin dashboard
+        function initializeDashboard() {
+            if (!checkAdminAccess()) return;
+            
+            document.getElementById('adminName').textContent = authState.currentUser.name;
+            updateDashboard();
+            loadUsers();
+            loadRequests();
+            loadActivity();
+        }
+
+        // Update dashboard statistics
+        function updateDashboard() {
+            const totalUsers = authState.users.filter(u => u.role !== 'admin').length;
+            const pendingRequests = authState.accessRequests.filter(r => r.status === 'pending').length;
+            const activeSessions = authState.users.filter(u => u.lastLogin && 
+                new Date(u.lastLogin) > new Date(Date.now() - 24 * 60 * 60 * 1000)).length;
+            const todayActivity = authState.systemLogs.filter(log => 
+                new Date(log.timestamp).toDateString() === new Date().toDateString()).length;
+
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('pendingRequests').textContent = pendingRequests;
+            document.getElementById('activeSessions').textContent = activeSessions;
+            document.getElementById('systemActivity').textContent = todayActivity;
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Load and display users
+        function loadUsers() {
+            const container = document.getElementById('usersTableContainer');
+            const users = authState.users.filter(u => u.role !== 'admin');
+            
+            if (users.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <h3>No Users Found</h3>
+                        <p>No users have been added to the system yet.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Last Login</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            users.forEach(user => {
+                const lastLogin = user.lastLogin ? 
+                    new Date(user.lastLogin).toLocaleDateString() : 'Never';
+                const created = new Date(user.createdAt).toLocaleDateString();
+                
+                html += `
+                    <tr>
+                        <td>${user.name}</td>
+                        <td>${user.email}</td>
+                        <td><span class="status-badge status-${user.status}">${user.status}</span></td>
+                        <td>${lastLogin}</td>
+                        <td>${created}</td>
+                        <td>
+                            <div class="action-buttons">
+                                ${user.status === 'active' ? 
+                                    `<button class="btn btn-sm btn-warning" onclick="toggleUserStatus('${user.id}', 'inactive')">Deactivate</button>` :
+                                    `<button class="btn btn-sm btn-success" onclick="toggleUserStatus('${user.id}', 'active')">Activate</button>`
+                                }
+                                <button class="btn btn-sm btn-danger" onclick="deleteUser('${user.id}')">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Load and display access requests
+        function loadRequests() {
+            const container = document.getElementById('requestsTableContainer');
+            const requests = authState.accessRequests;
+
+            if (requests.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-plus"></i>
+                        <h3>No Access Requests</h3>
+                        <p>No pending access requests at this time.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Requested</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            requests.forEach(request => {
+                const requested = new Date(request.requestedAt).toLocaleDateString();
+
+                html += `
+                    <tr>
+                        <td>${request.name}</td>
+                        <td>${request.email}</td>
+                        <td>${request.reason}</td>
+                        <td><span class="status-badge status-${request.status}">${request.status}</span></td>
+                        <td>${requested}</td>
+                        <td>
+                            <div class="action-buttons">
+                                ${request.status === 'pending' ? `
+                                    <button class="btn btn-sm btn-success" onclick="approveRequest('${request.id}')">Approve</button>
+                                    <button class="btn btn-sm btn-danger" onclick="rejectRequest('${request.id}')">Reject</button>
+                                ` : ''}
+                                <button class="btn btn-sm btn-warning" onclick="deleteRequest('${request.id}')">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Load and display system activity
+        function loadActivity() {
+            const container = document.getElementById('activityTableContainer');
+            const logs = authState.systemLogs.slice(0, 100); // Show last 100 logs
+
+            if (logs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <h3>No Activity Logs</h3>
+                        <p>No system activity recorded yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                            <th>Timestamp</th>
+                            <th>IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            logs.forEach(log => {
+                const timestamp = new Date(log.timestamp).toLocaleString();
+
+                html += `
+                    <tr>
+                        <td>${log.userName || log.userId}</td>
+                        <td>${log.action}</td>
+                        <td>${log.details || '-'}</td>
+                        <td>${timestamp}</td>
+                        <td>${log.ip}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // User management functions
+        function toggleUserStatus(userId, newStatus) {
+            const user = authState.users.find(u => u.id === userId);
+            if (user) {
+                user.status = newStatus;
+                saveAuthState();
+                logActivity(`User ${newStatus}`, `${user.name} (${user.email})`);
+                loadUsers();
+                updateDashboard();
+            }
+        }
+
+        function deleteUser(userId) {
+            if (confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+                const userIndex = authState.users.findIndex(u => u.id === userId);
+                if (userIndex !== -1) {
+                    const user = authState.users[userIndex];
+                    authState.users.splice(userIndex, 1);
+                    saveAuthState();
+                    logActivity('User deleted', `${user.name} (${user.email})`);
+                    loadUsers();
+                    updateDashboard();
+                }
+            }
+        }
+
+        // Request management functions
+        function approveRequest(requestId) {
+            const request = authState.accessRequests.find(r => r.id === requestId);
+            if (request) {
+                // Create new user
+                const newUser = {
+                    id: 'user-' + Date.now(),
+                    name: request.name,
+                    email: request.email,
+                    password: request.password,
+                    role: 'user',
+                    status: 'active',
+                    createdAt: new Date().toISOString(),
+                    lastLogin: null
+                };
+
+                authState.users.push(newUser);
+                request.status = 'approved';
+
+                saveAuthState();
+                logActivity('Access request approved', `${request.name} (${request.email})`);
+                loadUsers();
+                loadRequests();
+                updateDashboard();
+
+                alert(`Access approved for ${request.name}. User can now login with their credentials.`);
+            }
+        }
+
+        function rejectRequest(requestId) {
+            const request = authState.accessRequests.find(r => r.id === requestId);
+            if (request && confirm(`Are you sure you want to reject the access request from ${request.name}?`)) {
+                request.status = 'rejected';
+                saveAuthState();
+                logActivity('Access request rejected', `${request.name} (${request.email})`);
+                loadRequests();
+                updateDashboard();
+            }
+        }
+
+        function deleteRequest(requestId) {
+            if (confirm('Are you sure you want to delete this request?')) {
+                const requestIndex = authState.accessRequests.findIndex(r => r.id === requestId);
+                if (requestIndex !== -1) {
+                    const request = authState.accessRequests[requestIndex];
+                    authState.accessRequests.splice(requestIndex, 1);
+                    saveAuthState();
+                    logActivity('Access request deleted', `${request.name} (${request.email})`);
+                    loadRequests();
+                    updateDashboard();
+                }
+            }
+        }
+
+        // Modal management
+        function showAddUserModal() {
+            document.getElementById('addUserModal').classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Add new user
+        function addUser(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('newUserName').value;
+            const email = document.getElementById('newUserEmail').value;
+            const password = document.getElementById('newUserPassword').value;
+            const role = document.getElementById('newUserRole').value;
+
+            // Check if email already exists
+            if (authState.users.find(u => u.email === email)) {
+                alert('A user with this email already exists.');
+                return;
+            }
+
+            const newUser = {
+                id: 'user-' + Date.now(),
+                name,
+                email,
+                password,
+                role,
+                status: 'active',
+                createdAt: new Date().toISOString(),
+                lastLogin: null
+            };
+
+            authState.users.push(newUser);
+            saveAuthState();
+            logActivity('User created', `${name} (${email}) - Role: ${role}`);
+
+            // Clear form
+            document.getElementById('newUserName').value = '';
+            document.getElementById('newUserEmail').value = '';
+            document.getElementById('newUserPassword').value = '';
+            document.getElementById('newUserRole').value = 'user';
+
+            closeModal('addUserModal');
+            loadUsers();
+            updateDashboard();
+
+            alert(`User ${name} has been created successfully.`);
+        }
+
+        // Filter functions
+        function filterUsers(searchTerm) {
+            const rows = document.querySelectorAll('#usersTableContainer table tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm.toLowerCase()) ? '' : 'none';
+            });
+        }
+
+        function filterActivity(searchTerm) {
+            const rows = document.querySelectorAll('#activityTableContainer table tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm.toLowerCase()) ? '' : 'none';
+            });
+        }
+
+        // System maintenance functions
+        function clearSystemLogs() {
+            if (confirm('Are you sure you want to clear all system logs? This action cannot be undone.')) {
+                authState.systemLogs = [];
+                saveAuthState();
+                logActivity('System logs cleared');
+                loadActivity();
+                updateDashboard();
+                alert('System logs have been cleared.');
+            }
+        }
+
+        function exportSystemData() {
+            const data = {
+                users: authState.users.map(u => ({...u, password: '[HIDDEN]'})),
+                requests: authState.accessRequests,
+                logs: authState.systemLogs,
+                exportedAt: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `flowforge-etl-data-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            logActivity('System data exported');
+        }
+
+        function resetSystem() {
+            if (confirm('WARNING: This will reset the entire system and delete all data except the admin account. Are you sure?')) {
+                if (confirm('This action is IRREVERSIBLE. All users, requests, and logs will be deleted. Continue?')) {
+                    // Keep only the admin user
+                    const adminUser = authState.users.find(u => u.role === 'admin');
+                    authState.users = adminUser ? [adminUser] : [];
+                    authState.accessRequests = [];
+                    authState.systemLogs = [];
+
+                    saveAuthState();
+                    logActivity('System reset performed');
+
+                    // Reload the page
+                    alert('System has been reset. The page will reload.');
+                    window.location.reload();
+                }
+            }
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                logActivity('Admin logout');
+                localStorage.removeItem('flowforge_current_user');
+                window.location.href = 'auth.html';
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+    </script>
+</body>
+</html>

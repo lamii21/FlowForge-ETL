@@ -1,0 +1,8 @@
+Part_Number,Project_A,Project_B,Project_C
+TEST-001,D,X,
+TEST-002,X,D,D
+TEST-003,,,X
+TEST-004,D,,
+TEST-005,X,X,D
+TEST-006,D,D,
+TEST-007,,X,D

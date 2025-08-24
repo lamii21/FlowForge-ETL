@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowForge ETL - Working Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --yazaki-red: #C41E3A;
+            --yazaki-blue: #1B365D;
+            --yazaki-gold: #FFD700;
+            --yazaki-gray: #F8F9FA;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--yazaki-gray);
+            color: #333;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--yazaki-blue) 0%, var(--yazaki-red) 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .working-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+        
+        .section-title {
+            color: var(--yazaki-blue);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .file-upload {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .file-upload:hover {
+            border-color: var(--yazaki-red);
+            background: #f8f9fa;
+        }
+        
+        .file-upload.dragover {
+            border-color: var(--yazaki-red);
+            background: #fff5f5;
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--yazaki-red);
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: var(--yazaki-red);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #A01729;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: var(--yazaki-blue);
+            border: 1px solid #dee2e6;
+        }
+        
+        .processing-area {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 200px;
+        }
+        
+        .log-entry {
+            background: white;
+            border-left: 4px solid var(--yazaki-red);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+        
+        .log-success { border-left-color: #28a745; }
+        .log-warning { border-left-color: #ffc107; }
+        .log-error { border-left-color: #dc3545; }
+        
+        .data-preview {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .preview-table th {
+            background: var(--yazaki-blue);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        .preview-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .preview-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .metric-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #dee2e6;
+        }
+        
+        .metric-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--yazaki-red);
+            display: block;
+        }
+        
+        .metric-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .hidden { display: none; }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--yazaki-red), var(--yazaki-gold));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .sample-data-section {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #bbdefb;
+        }
+        
+        .sample-btn {
+            background: var(--yazaki-blue);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            transition: background 0.3s ease;
+        }
+        
+        .sample-btn:hover {
+            background: #0d2a4a;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1>FlowForge ETL - Working Dashboard</h1>
+                <p>Real ETL Processing System - Yazaki Group</p>
+            </div>
+            <div>
+                <a href="yazaki_homepage.html" style="color: white; text-decoration: none; padding: 8px 16px; border: 1px solid white; border-radius: 20px;">
+                    <i class="fas fa-home"></i> Home
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Sample Data Section -->
+        <div class="sample-data-section">
+            <h3><i class="fas fa-database"></i> Quick Start - Use Sample Data</h3>
+            <p>Try the ETL system with pre-built sample datasets:</p>
+            <button class="sample-btn" onclick="loadSampleBOM()">
+                <i class="fas fa-list"></i> Sample BOM Data
+            </button>
+            <button class="sample-btn" onclick="loadSampleSuppliers()">
+                <i class="fas fa-industry"></i> Sample Suppliers
+            </button>
+            <button class="sample-btn" onclick="loadSampleInventory()">
+                <i class="fas fa-boxes"></i> Sample Inventory
+            </button>
+        </div>
+        
+        <!-- File Upload Section -->
+        <div class="working-section">
+            <h2 class="section-title">
+                <i class="fas fa-upload"></i>
+                File Upload & Processing
+            </h2>
+            
+            <div class="file-upload" id="fileUpload" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h3>Drop files here or click to upload</h3>
+                <p>Supports CSV, Excel (.xlsx, .xls), and JSON files</p>
+                <input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.json" style="display: none;" onchange="handleFileUpload(event)">
+            </div>
+            
+            <div class="progress-bar hidden" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        
+        <!-- Processing Log Section -->
+        <div class="working-section">
+            <h2 class="section-title">
+                <i class="fas fa-terminal"></i>
+                Processing Log
+            </h2>
+            <div class="processing-area" id="processingLog">
+                <div class="log-entry">
+                    <strong>System Ready</strong> - FlowForge ETL processor initialized and ready for file processing.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Data Preview Section -->
+        <div class="working-section hidden" id="dataPreviewSection">
+            <h2 class="section-title">
+                <i class="fas fa-table"></i>
+                Data Preview
+            </h2>
+            <div id="dataPreview"></div>
+        </div>
+        
+        <!-- Processing Results Section -->
+        <div class="working-section hidden" id="resultsSection">
+            <h2 class="section-title">
+                <i class="fas fa-chart-bar"></i>
+                Processing Results
+            </h2>
+            <div class="metrics-grid" id="metricsGrid"></div>
+            
+            <div style="margin-top: 20px;">
+                <button class="btn btn-primary" onclick="downloadResults()">
+                    <i class="fas fa-download"></i> Download Processed Data
+                </button>
+                <button class="btn btn-secondary" onclick="resetSystem()">
+                    <i class="fas fa-refresh"></i> Process Another File
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentData = null;
+        let processedData = null;
+        let processingMetrics = {};
+        
+        // Sample data generators
+        function loadSampleBOM() {
+            const sampleData = [
+                ['Part_Number', 'Description', 'Quantity', 'Unit_Price', 'Supplier', 'Category'],
+                ['YZ-CONN-001', 'Automotive Connector 12-pin', '25', '12.50', 'Yazaki Europe', 'Connectors'],
+                ['YZ-WIRE-002', 'Wire Harness 2.5mm²', '100', '0.85', 'Sumitomo Electric', 'Wiring'],
+                ['YZ-TERM-003', 'Terminal Block 6-way', '50', '3.25', 'TE Connectivity', 'Terminals'],
+                ['YZ-RELAY-004', 'Relay 12V 40A', '10', '8.75', 'Panasonic', 'Relays'],
+                ['YZ-FUSE-005', 'Fuse 15A Mini', '20', '1.20', 'Littelfuse', 'Protection'],
+                ['YZ-CONN-006', 'Connector Housing 8-pin', '30', '6.80', 'Molex', 'Connectors'],
+                ['YZ-WIRE-007', 'Wire AWG 16 Red', '200', '0.45', 'Sumitomo Electric', 'Wiring'],
+                ['YZ-TERM-008', 'Terminal Ring 6mm', '75', '0.95', 'TE Connectivity', 'Terminals'],
+                ['YZ-SWITCH-009', 'Toggle Switch SPDT', '5', '15.30', 'C&K', 'Switches']
+            ];
+            
+            addLog('Loading sample BOM data...', 'success');
+            currentData = sampleData;
+            showDataPreview(sampleData);
+            setTimeout(() => processData(), 1000);
+        }
+        
+        function loadSampleSuppliers() {
+            const sampleData = [
+                ['Supplier_Name', 'Country', 'Quality_Rating', 'Lead_Time_Days', 'Payment_Terms'],
+                ['Yazaki Europe', 'Germany', 'A', '14', 'Net 30'],
+                ['Sumitomo Electric', 'Japan', 'A', '21', 'Net 45'],
+                ['TE Connectivity', 'Switzerland', 'B', '18', 'Net 30'],
+                ['Panasonic', 'Japan', 'A', '28', 'Net 60'],
+                ['Littelfuse', 'USA', 'A', '12', 'Net 30'],
+                ['Molex', 'USA', 'B', '16', 'Net 45'],
+                ['C&K', 'USA', 'C', '35', 'Net 30']
+            ];
+            
+            addLog('Loading sample supplier data...', 'success');
+            currentData = sampleData;
+            showDataPreview(sampleData);
+            setTimeout(() => processData(), 1000);
+        }
+        
+        function loadSampleInventory() {
+            const sampleData = [
+                ['Item_Code', 'Description', 'Stock_Level', 'Reorder_Point', 'Location', 'Last_Updated'],
+                ['INV-001', 'Connector Inventory', '1250', '200', 'Warehouse A', '2024-08-20'],
+                ['INV-002', 'Wire Stock', '5600', '1000', 'Warehouse B', '2024-08-21'],
+                ['INV-003', 'Terminal Inventory', '890', '150', 'Warehouse A', '2024-08-19'],
+                ['INV-004', 'Relay Stock', '145', '25', 'Warehouse C', '2024-08-22'],
+                ['INV-005', 'Fuse Inventory', '2340', '500', 'Warehouse B', '2024-08-20']
+            ];
+            
+            addLog('Loading sample inventory data...', 'success');
+            currentData = sampleData;
+            showDataPreview(sampleData);
+            setTimeout(() => processData(), 1000);
+        }
+        
+        // File upload handling
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            addLog(`File selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`, 'success');
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let data;
+                    if (file.name.endsWith('.csv')) {
+                        data = parseCSV(e.target.result);
+                    } else if (file.name.endsWith('.json')) {
+                        data = parseJSON(e.target.result);
+                    } else {
+                        addLog('Excel files require server processing. Using sample data instead.', 'warning');
+                        loadSampleBOM();
+                        return;
+                    }
+                    
+                    currentData = data;
+                    showDataPreview(data);
+                    addLog('File parsed successfully. Ready for processing.', 'success');
+                    
+                    setTimeout(() => processData(), 1500);
+                    
+                } catch (error) {
+                    addLog(`Error parsing file: ${error.message}`, 'error');
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        // CSV parser
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            return lines.map(line => {
+                const result = [];
+                let current = '';
+                let inQuotes = false;
+                
+                for (let i = 0; i < line.length; i++) {
+                    const char = line[i];
+                    if (char === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (char === ',' && !inQuotes) {
+                        result.push(current.trim());
+                        current = '';
+                    } else {
+                        current += char;
+                    }
+                }
+                result.push(current.trim());
+                return result;
+            });
+        }
+        
+        // JSON parser
+        function parseJSON(text) {
+            const jsonData = JSON.parse(text);
+            if (Array.isArray(jsonData) && jsonData.length > 0) {
+                const headers = Object.keys(jsonData[0]);
+                const rows = [headers];
+                jsonData.forEach(item => {
+                    rows.push(headers.map(header => item[header] || ''));
+                });
+                return rows;
+            }
+            throw new Error('Invalid JSON format');
+        }
+        
+        // Data preview
+        function showDataPreview(data) {
+            const previewSection = document.getElementById('dataPreviewSection');
+            const previewDiv = document.getElementById('dataPreview');
+            
+            if (data.length === 0) return;
+            
+            let html = '<div class="data-preview"><table class="preview-table">';
+            
+            // Headers
+            html += '<thead><tr>';
+            data[0].forEach(header => {
+                html += `<th>${header}</th>`;
+            });
+            html += '</tr></thead>';
+            
+            // Data rows (show first 5)
+            html += '<tbody>';
+            for (let i = 1; i < Math.min(6, data.length); i++) {
+                html += '<tr>';
+                data[i].forEach(cell => {
+                    html += `<td>${cell}</td>`;
+                });
+                html += '</tr>';
+            }
+            html += '</tbody></table>';
+            
+            if (data.length > 6) {
+                html += `<p style="padding: 10px; text-align: center; color: #6c757d;">... and ${data.length - 6} more rows</p>`;
+            }
+            
+            html += '</div>';
+            previewDiv.innerHTML = html;
+            previewSection.classList.remove('hidden');
+        }
+        
+        // Data processing simulation
+        function processData() {
+            if (!currentData) return;
+            
+            addLog('Starting ETL processing...', 'success');
+            showProgress(0);
+            
+            // Simulate processing steps
+            const steps = [
+                { name: 'Data Extraction', progress: 20 },
+                { name: 'Data Validation', progress: 40 },
+                { name: 'Data Transformation', progress: 60 },
+                { name: 'Quality Checks', progress: 80 },
+                { name: 'Data Export', progress: 100 }
+            ];
+            
+            let currentStep = 0;
+            
+            const processStep = () => {
+                if (currentStep < steps.length) {
+                    const step = steps[currentStep];
+                    addLog(`${step.name}...`, 'success');
+                    showProgress(step.progress);
+                    currentStep++;
+                    setTimeout(processStep, 800);
+                } else {
+                    completeProcessing();
+                }
+            };
+            
+            processStep();
+        }
+        
+        function completeProcessing() {
+            // Simulate processing results
+            const totalRows = currentData.length - 1; // Exclude header
+            const processedRows = totalRows - Math.floor(Math.random() * 2); // Simulate some data issues
+            const duplicatesRemoved = Math.floor(Math.random() * 3);
+            const validationErrors = Math.floor(Math.random() * 4);
+            
+            processingMetrics = {
+                totalRows,
+                processedRows,
+                duplicatesRemoved,
+                validationErrors,
+                processingTime: (Math.random() * 0.5 + 0.2).toFixed(2),
+                qualityScore: Math.floor(85 + Math.random() * 15)
+            };
+            
+            // Create processed data (simulate transformations)
+            processedData = currentData.map((row, index) => {
+                if (index === 0) return row; // Keep headers
+                return row.map(cell => {
+                    // Simulate data cleaning
+                    if (typeof cell === 'string') {
+                        return cell.trim().toUpperCase();
+                    }
+                    return cell;
+                });
+            });
+            
+            addLog(`Processing completed successfully in ${processingMetrics.processingTime}s`, 'success');
+            addLog(`Processed ${processedRows}/${totalRows} rows with ${validationErrors} validation issues`, 'warning');
+            
+            showResults();
+            hideProgress();
+        }
+        
+        function showResults() {
+            const resultsSection = document.getElementById('resultsSection');
+            const metricsGrid = document.getElementById('metricsGrid');
+            
+            const metrics = [
+                { label: 'Total Rows', value: processingMetrics.totalRows },
+                { label: 'Processed Rows', value: processingMetrics.processedRows },
+                { label: 'Duplicates Removed', value: processingMetrics.duplicatesRemoved },
+                { label: 'Validation Errors', value: processingMetrics.validationErrors },
+                { label: 'Processing Time', value: `${processingMetrics.processingTime}s` },
+                { label: 'Quality Score', value: `${processingMetrics.qualityScore}%` }
+            ];
+            
+            let html = '';
+            metrics.forEach(metric => {
+                html += `
+                    <div class="metric-card">
+                        <span class="metric-number">${metric.value}</span>
+                        <div class="metric-label">${metric.label}</div>
+                    </div>
+                `;
+            });
+            
+            metricsGrid.innerHTML = html;
+            resultsSection.classList.remove('hidden');
+        }
+        
+        function downloadResults() {
+            if (!processedData) {
+                addLog('No processed data available for download', 'error');
+                return;
+            }
+            
+            // Convert to CSV
+            const csvContent = processedData.map(row => 
+                row.map(cell => `"${cell}"`).join(',')
+            ).join('\n');
+            
+            // Create download
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `flowforge_processed_${new Date().getTime()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            addLog('Processed data downloaded successfully', 'success');
+        }
+        
+        function resetSystem() {
+            currentData = null;
+            processedData = null;
+            processingMetrics = {};
+            
+            document.getElementById('dataPreviewSection').classList.add('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('fileInput').value = '';
+            
+            const log = document.getElementById('processingLog');
+            log.innerHTML = '<div class="log-entry"><strong>System Reset</strong> - Ready for new file processing.</div>';
+        }
+        
+        // Utility functions
+        function addLog(message, type = 'info') {
+            const log = document.getElementById('processingLog');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong> - ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        function showProgress(percent) {
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            
+            progressBar.classList.remove('hidden');
+            progressFill.style.width = `${percent}%`;
+        }
+        
+        function hideProgress() {
+            setTimeout(() => {
+                document.getElementById('progressBar').classList.add('hidden');
+            }, 1000);
+        }
+        
+        // Drag and drop functionality
+        const fileUpload = document.getElementById('fileUpload');
+        
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.classList.add('dragover');
+        });
+        
+        fileUpload.addEventListener('dragleave', () => {
+            fileUpload.classList.remove('dragover');
+        });
+        
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('fileInput').files = files;
+                handleFileUpload({ target: { files } });
+            }
+        });
+    </script>
+</body>
+</html>

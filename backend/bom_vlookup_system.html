@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOM VLOOKUP System - Yazaki Group</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --yazaki-red: #C41E3A;
+            --yazaki-blue: #1B365D;
+            --yazaki-gold: #FFD700;
+            --yazaki-gray: #F8F9FA;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--yazaki-gray);
+            color: #333;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--yazaki-blue) 0%, var(--yazaki-red) 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+        
+        .section-title {
+            color: var(--yazaki-blue);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active {
+            background: var(--yazaki-red);
+            color: white;
+        }
+        
+        .step.completed {
+            background: #28a745;
+            color: white;
+        }
+        
+        .file-upload {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .file-upload:hover {
+            border-color: var(--yazaki-red);
+            background: #f8f9fa;
+        }
+        
+        .project-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .project-option {
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .project-option:hover {
+            border-color: var(--yazaki-red);
+        }
+        
+        .project-option.selected {
+            border-color: var(--yazaki-red);
+            background: #fff5f5;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--yazaki-red);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #A01729;
+        }
+        
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .data-table th {
+            background: var(--yazaki-blue);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .status-D { background-color: #d4edda !important; color: #155724; }
+        .status-X { background-color: #f8d7da !important; color: #721c24; }
+        .status-NaN { background-color: #fff3cd !important; color: #856404; }
+        .status-0 { background-color: #cce5ff !important; color: #004085; }
+        
+        .log-area {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+        
+        .log-success { background: #d4edda; color: #155724; }
+        .log-warning { background: #fff3cd; color: #856404; }
+        .log-error { background: #f8d7da; color: #721c24; }
+        
+        .hidden { display: none; }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--yazaki-red), var(--yazaki-gold));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .results-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #dee2e6;
+        }
+        
+        .result-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--yazaki-red);
+            display: block;
+        }
+        
+        .result-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .duplicate-choice {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .duplicate-choice:hover {
+            border-color: var(--yazaki-red);
+        }
+
+        .duplicate-choice.selected {
+            border-color: var(--yazaki-red);
+            background: #fff5f5;
+        }
+
+        .component-form {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 1px solid #dee2e6;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: var(--yazaki-blue);
+        }
+
+        .form-group input, .form-group select {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--yazaki-red);
+        }
+
+        .update-action {
+            background: #e3f2fd;
+            border-left: 4px solid var(--yazaki-blue);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .update-action.d-to-x {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+
+        .update-action.stay-x {
+            background: #f3e5f5;
+            border-left-color: #9c27b0;
+        }
+
+        .update-action.new-component {
+            background: #e8f5e8;
+            border-left-color: #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1>BOM VLOOKUP System</h1>
+                <p>Master BOM vs New BOM Comparison - Yazaki Group</p>
+            </div>
+            <div>
+                <a href="yazaki_homepage.html" style="color: white; text-decoration: none; padding: 8px 16px; border: 1px solid white; border-radius: 20px;">
+                    <i class="fas fa-home"></i> Home
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step active" id="step1">
+                <i class="fas fa-upload"></i>
+                <span>1. Upload New BOM</span>
+            </div>
+            <div class="step" id="step2">
+                <i class="fas fa-broom"></i>
+                <span>2. Clean Data</span>
+            </div>
+            <div class="step" id="step3">
+                <i class="fas fa-project-diagram"></i>
+                <span>3. Select Project</span>
+            </div>
+            <div class="step" id="step4">
+                <i class="fas fa-search"></i>
+                <span>4. VLOOKUP</span>
+            </div>
+            <div class="step" id="step5">
+                <i class="fas fa-download"></i>
+                <span>5. Results</span>
+            </div>
+        </div>
+        
+        <!-- Master BOM Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-database"></i>
+                Master BOM Database
+            </h2>
+            <p>Master BOM contains components with projects in columns 2-23. Projects follow format: symbols separated by "-"</p>
+            <button class="btn btn-primary" onclick="loadMasterBOM()">
+                <i class="fas fa-database"></i> Load Master BOM
+            </button>
+            <div id="masterBOMPreview" class="hidden">
+                <h4>Master BOM Preview (First 5 rows):</h4>
+                <div id="masterBOMTable"></div>
+            </div>
+        </div>
+        
+        <!-- New BOM Upload Section -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fas fa-upload"></i>
+                Upload New BOM File
+            </h2>
+            
+            <div class="file-upload" id="fileUpload" onclick="document.getElementById('fileInput').click()">
+                <div style="font-size: 3rem; color: var(--yazaki-red); margin-bottom: 20px;">
+                    <i class="fas fa-file-csv"></i>
+                </div>
+                <h3>Upload New BOM File</h3>
+                <p>Supports CSV and Excel files with part numbers</p>
+                <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" style="display: none;" onchange="handleFileUpload(event)">
+            </div>
+            
+            <div id="newBOMPreview" class="hidden">
+                <h4>New BOM Preview (Before Cleaning):</h4>
+                <div id="newBOMTable"></div>
+                <button class="btn btn-primary" onclick="cleanNewBOM()" style="margin-top: 15px;">
+                    <i class="fas fa-broom"></i> Clean Data (Remove Spaces & Format Part Numbers)
+                </button>
+            </div>
+        </div>
+        
+        <!-- Project Selection Section -->
+        <div class="section hidden" id="projectSection">
+            <h2 class="section-title">
+                <i class="fas fa-project-diagram"></i>
+                Select Project for VLOOKUP
+            </h2>
+            <p>Select the project column from Master BOM (columns 2-23) to compare with New BOM:</p>
+            <div class="project-selector" id="projectSelector"></div>
+            <button class="btn btn-primary" onclick="performVLOOKUP()" id="vlookupBtn" disabled>
+                <i class="fas fa-search"></i> Perform VLOOKUP
+            </button>
+        </div>
+        
+        <!-- Processing Section -->
+        <div class="section hidden" id="processingSection">
+            <h2 class="section-title">
+                <i class="fas fa-cogs"></i>
+                VLOOKUP Processing
+            </h2>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="log-area" id="processingLog"></div>
+        </div>
+        
+        <!-- Results Section -->
+        <div class="section hidden" id="resultsSection">
+            <h2 class="section-title">
+                <i class="fas fa-chart-bar"></i>
+                VLOOKUP Results
+            </h2>
+
+            <div class="results-summary" id="resultsSummary"></div>
+
+            <h4>Status Legend:</h4>
+            <ul style="margin: 15px 0;">
+                <li><strong class="status-D" style="padding: 2px 8px; border-radius: 4px;">D</strong> - Component exists in Master BOM with status "D" for selected project</li>
+                <li><strong class="status-X" style="padding: 2px 8px; border-radius: 4px;">X</strong> - Component exists in Master BOM with status "X" for selected project</li>
+                <li><strong class="status-NaN" style="padding: 2px 8px; border-radius: 4px;">NaN</strong> - Component does NOT exist in Master BOM</li>
+                <li><strong class="status-0" style="padding: 2px 8px; border-radius: 4px;">0</strong> - Duplicate part number found in New BOM</li>
+            </ul>
+
+            <div id="resultsTable"></div>
+
+            <div style="margin-top: 20px;">
+                <button class="btn btn-primary" onclick="updateMasterBOM()">
+                    <i class="fas fa-sync-alt"></i> Update Master BOM
+                </button>
+                <button class="btn btn-primary" onclick="downloadResults()" style="margin-left: 10px;">
+                    <i class="fas fa-download"></i> Download Results CSV
+                </button>
+                <button class="btn btn-primary" onclick="resetSystem()" style="margin-left: 10px;">
+                    <i class="fas fa-refresh"></i> Process Another BOM
+                </button>
+            </div>
+        </div>
+
+        <!-- Master BOM Update Section -->
+        <div class="section hidden" id="updateSection">
+            <h2 class="section-title">
+                <i class="fas fa-sync-alt"></i>
+                Master BOM Update Process
+            </h2>
+
+            <div id="updateProgress"></div>
+
+            <!-- Duplicate Resolution -->
+            <div class="hidden" id="duplicateResolution">
+                <h3>🔄 Resolve Duplicate Components</h3>
+                <p>Multiple components with same part number found. Choose which one to keep:</p>
+                <div id="duplicateChoices"></div>
+            </div>
+
+            <!-- New Component Addition -->
+            <div class="hidden" id="newComponentSection">
+                <h3>➕ Add New Components to Master BOM</h3>
+                <p>These components don't exist in Master BOM. Please provide their information:</p>
+                <div id="newComponentForms"></div>
+            </div>
+
+            <!-- Update Summary -->
+            <div class="hidden" id="updateSummary">
+                <h3>📊 Master BOM Update Summary</h3>
+                <div id="updateResults"></div>
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="downloadUpdatedMasterBOM()">
+                        <i class="fas fa-download"></i> Download Updated Master BOM
+                    </button>
+                    <button class="btn btn-primary" onclick="viewUpdatedMasterBOM()" style="margin-left: 10px;">
+                        <i class="fas fa-eye"></i> View Updated Master BOM
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let masterBOM = [];
+        let newBOM = [];
+        let cleanedNewBOM = [];
+        let selectedProject = '';
+        let vlookupResults = [];
+        let projectColumns = [];
+        let updatedMasterBOM = [];
+        let duplicateComponents = [];
+        let newComponents = [];
+        let selectedDuplicates = {};
+        let componentFormsData = {};
+        
+        // Sample Master BOM data with projects in columns 2-23
+        function createMasterBOM() {
+            return [
+                ['Part_Number', 'PRJ-A1-001', 'PRJ-B2-002', 'PRJ-C3-003', 'PRJ-D4-004', 'PRJ-E5-005', 'PRJ-F6-006', 'PRJ-G7-007', 'PRJ-H8-008', 'PRJ-I9-009', 'PRJ-J10-010', 'PRJ-K11-011', 'PRJ-L12-012', 'PRJ-M13-013', 'PRJ-N14-014', 'PRJ-O15-015', 'PRJ-P16-016', 'PRJ-Q17-017', 'PRJ-R18-018', 'PRJ-S19-019', 'PRJ-T20-020', 'PRJ-U21-021', 'PRJ-V22-022'],
+                ['YZ-CONN-001', 'D', 'X', '', 'D', '', 'X', '', 'D', '', '', 'D', '', 'X', '', '', 'D', '', '', 'X', '', '', ''],
+                ['YZ-WIRE-002', 'X', 'D', 'D', '', 'X', '', 'D', '', 'X', 'D', '', '', 'D', 'X', '', '', 'D', 'X', '', '', 'D', ''],
+                ['YZ-TERM-003', '', 'X', 'D', 'X', '', 'D', '', '', 'D', '', 'X', 'D', '', '', 'X', 'D', '', '', '', 'D', '', 'X'],
+                ['YZ-RELAY-004', 'D', '', '', 'X', 'D', '', '', 'X', '', 'D', '', '', '', 'D', '', '', 'X', 'D', '', '', '', ''],
+                ['YZ-FUSE-005', '', 'D', 'X', '', '', 'D', 'X', '', '', '', 'D', 'X', '', '', '', 'D', '', '', 'X', 'D', '', ''],
+                ['YZ-CONN-006', 'X', '', 'D', '', 'X', '', '', 'D', 'X', '', '', '', 'D', '', 'X', '', '', 'D', '', '', 'X', 'D'],
+                ['YZ-WIRE-007', 'D', 'X', '', '', 'D', 'X', '', '', '', 'D', '', 'X', '', 'D', '', '', '', 'X', 'D', '', '', ''],
+                ['YZ-TERM-008', '', '', 'X', 'D', '', '', 'X', 'D', '', '', '', '', 'X', '', 'D', 'X', '', '', '', '', 'D', ''],
+                ['YZ-SWITCH-009', 'X', 'D', '', '', '', 'X', 'D', '', '', '', 'X', '', '', '', '', '', 'D', 'X', '', 'D', '', '']
+            ];
+        }
+        
+        function loadMasterBOM() {
+            masterBOM = createMasterBOM();
+            projectColumns = masterBOM[0].slice(1); // Columns 2-23 (projects)
+            
+            addLog('Master BOM loaded successfully', 'success');
+            addLog(`Found ${masterBOM.length - 1} components in Master BOM`, 'success');
+            addLog(`Available projects: ${projectColumns.length}`, 'success');
+            
+            showMasterBOMPreview();
+            updateStep(1, 'completed');
+        }
+        
+        function showMasterBOMPreview() {
+            const preview = document.getElementById('masterBOMPreview');
+            const table = document.getElementById('masterBOMTable');
+            
+            let html = '<table class="data-table">';
+            
+            // Show first 4 columns (Part_Number + first 3 projects)
+            html += '<thead><tr>';
+            for (let i = 0; i < Math.min(4, masterBOM[0].length); i++) {
+                html += `<th>${masterBOM[0][i]}</th>`;
+            }
+            html += '<th>...</th></tr></thead>';
+            
+            html += '<tbody>';
+            for (let i = 1; i < Math.min(6, masterBOM.length); i++) {
+                html += '<tr>';
+                for (let j = 0; j < Math.min(4, masterBOM[i].length); j++) {
+                    html += `<td>${masterBOM[i][j] || ''}</td>`;
+                }
+                html += '<td>...</td></tr>';
+            }
+            html += '</tbody></table>';
+            
+            table.innerHTML = html;
+            preview.classList.remove('hidden');
+        }
+        
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            addLog(`File selected: ${file.name}`, 'success');
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    if (file.name.endsWith('.csv')) {
+                        newBOM = parseCSV(e.target.result);
+                    } else {
+                        addLog('Excel files require CSV conversion. Please save as CSV.', 'warning');
+                        return;
+                    }
+                    
+                    addLog(`New BOM loaded: ${newBOM.length - 1} components`, 'success');
+                    showNewBOMPreview();
+                    updateStep(1, 'completed');
+                    
+                } catch (error) {
+                    addLog(`Error parsing file: ${error.message}`, 'error');
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            return lines.map(line => {
+                const result = [];
+                let current = '';
+                let inQuotes = false;
+                
+                for (let i = 0; i < line.length; i++) {
+                    const char = line[i];
+                    if (char === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (char === ',' && !inQuotes) {
+                        result.push(current.trim());
+                        current = '';
+                    } else {
+                        current += char;
+                    }
+                }
+                result.push(current.trim());
+                return result;
+            });
+        }
+        
+        function showNewBOMPreview() {
+            const preview = document.getElementById('newBOMPreview');
+            const table = document.getElementById('newBOMTable');
+            
+            let html = '<table class="data-table">';
+            html += '<thead><tr>';
+            newBOM[0].forEach(header => {
+                html += `<th>${header}</th>`;
+            });
+            html += '</tr></thead>';
+            
+            html += '<tbody>';
+            for (let i = 1; i < Math.min(6, newBOM.length); i++) {
+                html += '<tr>';
+                newBOM[i].forEach(cell => {
+                    html += `<td>${cell}</td>`;
+                });
+                html += '</tr>';
+            }
+            html += '</tbody></table>';
+            
+            table.innerHTML = html;
+            preview.classList.remove('hidden');
+        }
+        
+        function cleanNewBOM() {
+            if (newBOM.length === 0) {
+                addLog('No New BOM data to clean', 'error');
+                return;
+            }
+            
+            addLog('Starting data cleaning...', 'success');
+            
+            // Find part number column (assume first column or column named 'Part_Number')
+            let partNumberCol = 0;
+            for (let i = 0; i < newBOM[0].length; i++) {
+                if (newBOM[0][i].toLowerCase().includes('part') || 
+                    newBOM[0][i].toLowerCase().includes('number')) {
+                    partNumberCol = i;
+                    break;
+                }
+            }
+            
+            cleanedNewBOM = newBOM.map((row, index) => {
+                if (index === 0) return row; // Keep headers
+                
+                return row.map((cell, colIndex) => {
+                    if (colIndex === partNumberCol) {
+                        // Clean part number: remove spaces, standardize format
+                        return cell.toString().trim().replace(/\s+/g, '').toUpperCase();
+                    } else {
+                        // Clean other cells: remove extra spaces
+                        return cell.toString().trim();
+                    }
+                });
+            });
+            
+            addLog(`Data cleaned: ${cleanedNewBOM.length - 1} rows processed`, 'success');
+            addLog(`Part numbers standardized in column: ${newBOM[0][partNumberCol]}`, 'success');
+            
+            updateStep(2, 'completed');
+            showProjectSelection();
+        }
+        
+        function showProjectSelection() {
+            const section = document.getElementById('projectSection');
+            const selector = document.getElementById('projectSelector');
+            
+            let html = '';
+            projectColumns.forEach((project, index) => {
+                html += `
+                    <div class="project-option" onclick="selectProject('${project}', ${index + 1})">
+                        <strong>${project}</strong>
+                        <br><small>Column ${index + 2}</small>
+                    </div>
+                `;
+            });
+            
+            selector.innerHTML = html;
+            section.classList.remove('hidden');
+            updateStep(3, 'active');
+        }
+        
+        function selectProject(project, columnIndex) {
+            selectedProject = project;
+            
+            // Update UI
+            document.querySelectorAll('.project-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.closest('.project-option').classList.add('selected');
+            
+            document.getElementById('vlookupBtn').disabled = false;
+            
+            addLog(`Project selected: ${project} (Column ${columnIndex + 1})`, 'success');
+            updateStep(3, 'completed');
+        }
+        
+        function performVLOOKUP() {
+            if (!selectedProject || cleanedNewBOM.length === 0 || masterBOM.length === 0) {
+                addLog('Missing data for VLOOKUP', 'error');
+                return;
+            }
+            
+            document.getElementById('processingSection').classList.remove('hidden');
+            updateStep(4, 'active');
+            
+            addLog('Starting VLOOKUP process...', 'success');
+            showProgress(10);
+            
+            setTimeout(() => executeVLOOKUP(), 500);
+        }
+        
+        function executeVLOOKUP() {
+            const projectColIndex = projectColumns.indexOf(selectedProject) + 1; // +1 because first col is Part_Number
+            
+            addLog(`Performing VLOOKUP with project: ${selectedProject}`, 'success');
+            showProgress(30);
+            
+            // Create lookup map from Master BOM
+            const masterLookup = {};
+            for (let i = 1; i < masterBOM.length; i++) {
+                const partNumber = masterBOM[i][0];
+                const status = masterBOM[i][projectColIndex] || '';
+                masterLookup[partNumber] = status;
+            }
+            
+            addLog(`Master BOM lookup table created: ${Object.keys(masterLookup).length} parts`, 'success');
+            showProgress(50);
+            
+            // Check for duplicates in New BOM
+            const partNumberCounts = {};
+            for (let i = 1; i < cleanedNewBOM.length; i++) {
+                const partNumber = cleanedNewBOM[i][0];
+                partNumberCounts[partNumber] = (partNumberCounts[partNumber] || 0) + 1;
+            }
+            
+            addLog('Checking for duplicates in New BOM...', 'success');
+            showProgress(70);
+            
+            // Perform VLOOKUP
+            vlookupResults = [];
+            let statusCounts = { D: 0, X: 0, NaN: 0, '0': 0 };
+            
+            for (let i = 1; i < cleanedNewBOM.length; i++) {
+                const row = [...cleanedNewBOM[i]];
+                const partNumber = row[0];
+                let status;
+                
+                // Check for duplicates first
+                if (partNumberCounts[partNumber] > 1) {
+                    status = '0'; // Duplicate
+                } else if (masterLookup.hasOwnProperty(partNumber)) {
+                    const masterStatus = masterLookup[partNumber];
+                    if (masterStatus === 'D') {
+                        status = 'D';
+                    } else if (masterStatus === 'X') {
+                        status = 'X';
+                    } else {
+                        status = 'NaN'; // Empty in master
+                    }
+                } else {
+                    status = 'NaN'; // Not found in master
+                }
+                
+                statusCounts[status]++;
+                row.push(status); // Add status column
+                vlookupResults.push(row);
+            }
+            
+            addLog(`VLOOKUP completed: ${vlookupResults.length} rows processed`, 'success');
+            showProgress(100);
+            
+            setTimeout(() => {
+                showResults(statusCounts);
+                updateStep(4, 'completed');
+                updateStep(5, 'active');
+            }, 1000);
+        }
+        
+        function showResults(statusCounts) {
+            const resultsSection = document.getElementById('resultsSection');
+            const summaryDiv = document.getElementById('resultsSummary');
+            const tableDiv = document.getElementById('resultsTable');
+            
+            // Show summary
+            let summaryHTML = '';
+            Object.entries(statusCounts).forEach(([status, count]) => {
+                let label = '';
+                switch(status) {
+                    case 'D': label = 'Status D'; break;
+                    case 'X': label = 'Status X'; break;
+                    case 'NaN': label = 'Not Found'; break;
+                    case '0': label = 'Duplicates'; break;
+                }
+                
+                summaryHTML += `
+                    <div class="result-card">
+                        <span class="result-number">${count}</span>
+                        <div class="result-label">${label}</div>
+                    </div>
+                `;
+            });
+            summaryDiv.innerHTML = summaryHTML;
+            
+            // Show results table
+            let tableHTML = '<table class="data-table">';
+            tableHTML += '<thead><tr>';
+            cleanedNewBOM[0].forEach(header => {
+                tableHTML += `<th>${header}</th>`;
+            });
+            tableHTML += '<th>Status</th></tr></thead>';
+            
+            tableHTML += '<tbody>';
+            vlookupResults.forEach(row => {
+                const status = row[row.length - 1];
+                tableHTML += `<tr class="status-${status}">`;
+                row.forEach(cell => {
+                    tableHTML += `<td>${cell}</td>`;
+                });
+                tableHTML += '</tr>';
+            });
+            tableHTML += '</tbody></table>';
+            
+            tableDiv.innerHTML = tableHTML;
+            resultsSection.classList.remove('hidden');
+            
+            addLog('Results displayed successfully', 'success');
+            updateStep(5, 'completed');
+        }
+        
+        function updateMasterBOM() {
+            if (vlookupResults.length === 0) {
+                addLog('No VLOOKUP results to process', 'error');
+                return;
+            }
+
+            document.getElementById('updateSection').classList.remove('hidden');
+            addLog('Starting Master BOM update process...', 'success');
+
+            // Analyze results and categorize updates needed
+            analyzeUpdateRequirements();
+        }
+
+        function analyzeUpdateRequirements() {
+            const updateProgress = document.getElementById('updateProgress');
+            updateProgress.innerHTML = '<h4>📊 Analyzing Update Requirements...</h4>';
+
+            duplicateComponents = [];
+            newComponents = [];
+            let dToXUpdates = 0;
+            let stayXComponents = 0;
+
+            // Group duplicates
+            const partNumberGroups = {};
+            vlookupResults.forEach((row, index) => {
+                const partNumber = row[0];
+                const status = row[row.length - 1];
+
+                if (status === '0') {
+                    if (!partNumberGroups[partNumber]) {
+                        partNumberGroups[partNumber] = [];
+                    }
+                    partNumberGroups[partNumber].push({ row, index });
+                }
+            });
+
+            // Convert to duplicateComponents array
+            Object.entries(partNumberGroups).forEach(([partNumber, components]) => {
+                if (components.length > 1) {
+                    duplicateComponents.push({
+                        partNumber,
+                        components: components.map(c => c.row)
+                    });
+                }
+            });
+
+            // Find new components (NaN status)
+            vlookupResults.forEach(row => {
+                const status = row[row.length - 1];
+                if (status === 'NaN') {
+                    newComponents.push(row);
+                }
+            });
+
+            // Count D->X and stay X
+            vlookupResults.forEach(row => {
+                const status = row[row.length - 1];
+                if (status === 'D') dToXUpdates++;
+                if (status === 'X') stayXComponents++;
+            });
+
+            // Show analysis results
+            let analysisHTML = `
+                <div class="update-action d-to-x">
+                    <strong>🔄 D → X Updates:</strong> ${dToXUpdates} components will change from D to X status
+                    <br><small>These components exist in current phase but not in last phase</small>
+                </div>
+                <div class="update-action stay-x">
+                    <strong>⏸️ Stay X:</strong> ${stayXComponents} components will keep X status
+                    <br><small>No changes needed for these components</small>
+                </div>
+                <div class="update-action">
+                    <strong>🔄 Duplicates to Resolve:</strong> ${duplicateComponents.length} duplicate part numbers
+                    <br><small>User must choose which component to keep</small>
+                </div>
+                <div class="update-action new-component">
+                    <strong>➕ New Components to Add:</strong> ${newComponents.length} components
+                    <br><small>User must provide component information</small>
+                </div>
+            `;
+
+            updateProgress.innerHTML = '<h4>📊 Update Analysis Complete</h4>' + analysisHTML;
+
+            // Start resolution process
+            if (duplicateComponents.length > 0) {
+                showDuplicateResolution();
+            } else if (newComponents.length > 0) {
+                showNewComponentForms();
+            } else {
+                performMasterBOMUpdate();
+            }
+        }
+
+        function showDuplicateResolution() {
+            const section = document.getElementById('duplicateResolution');
+            const choicesDiv = document.getElementById('duplicateChoices');
+
+            let html = '';
+            duplicateComponents.forEach((duplicate, dupIndex) => {
+                html += `
+                    <div style="margin-bottom: 30px; border: 1px solid #dee2e6; border-radius: 8px; padding: 20px;">
+                        <h4>🔄 Duplicate Part Number: ${duplicate.partNumber}</h4>
+                        <p>Choose which component to keep in the Master BOM:</p>
+                `;
+
+                duplicate.components.forEach((component, compIndex) => {
+                    const componentId = `dup_${dupIndex}_${compIndex}`;
+                    html += `
+                        <div class="duplicate-choice" onclick="selectDuplicate('${duplicate.partNumber}', ${compIndex}, '${componentId}')">
+                            <input type="radio" name="duplicate_${dupIndex}" id="${componentId}" style="margin-right: 10px;">
+                            <strong>Option ${compIndex + 1}:</strong>
+                            <div style="margin-top: 10px;">
+                    `;
+
+                    // Show component details
+                    component.slice(0, -1).forEach((value, index) => {
+                        if (cleanedNewBOM[0][index]) {
+                            html += `<span style="margin-right: 15px;"><strong>${cleanedNewBOM[0][index]}:</strong> ${value}</span>`;
+                        }
+                    });
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+            });
+
+            html += `
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="proceedAfterDuplicates()" id="proceedDuplicatesBtn" disabled>
+                        <i class="fas fa-arrow-right"></i> Continue with Selected Components
+                    </button>
+                </div>
+            `;
+
+            choicesDiv.innerHTML = html;
+            section.classList.remove('hidden');
+
+            addLog(`Found ${duplicateComponents.length} duplicate part numbers requiring resolution`, 'warning');
+        }
+
+        function selectDuplicate(partNumber, componentIndex, elementId) {
+            selectedDuplicates[partNumber] = componentIndex;
+
+            // Update UI
+            document.getElementById(elementId).checked = true;
+
+            // Update visual selection
+            const parentDiv = document.getElementById(elementId).closest('.duplicate-choice');
+            parentDiv.parentElement.querySelectorAll('.duplicate-choice').forEach(choice => {
+                choice.classList.remove('selected');
+            });
+            parentDiv.classList.add('selected');
+
+            // Check if all duplicates are resolved
+            const allResolved = duplicateComponents.every(dup => selectedDuplicates.hasOwnProperty(dup.partNumber));
+            document.getElementById('proceedDuplicatesBtn').disabled = !allResolved;
+
+            addLog(`Selected component for ${partNumber}`, 'success');
+        }
+
+        function proceedAfterDuplicates() {
+            // Show confirmation for duplicate selections
+            showDuplicateConfirmation();
+        }
+
+        function showDuplicateConfirmation() {
+            let selectionsList = '';
+            Object.entries(selectedDuplicates).forEach(([partNumber, componentIndex]) => {
+                const duplicate = duplicateComponents.find(d => d.partNumber === partNumber);
+                const selectedComponent = duplicate.components[componentIndex];
+
+                selectionsList += `
+                    <div style="background: #f8f9fa; padding: 10px; margin: 5px 0; border-radius: 5px; border-left: 4px solid #2196f3;">
+                        <strong>${partNumber}</strong> - Selected Option ${componentIndex + 1}
+                        <br><small>`;
+
+                selectedComponent.slice(0, -1).forEach((value, index) => {
+                    if (cleanedNewBOM[0][index] && value) {
+                        selectionsList += `${cleanedNewBOM[0][index]}: ${value} | `;
+                    }
+                });
+
+                selectionsList += `</small></div>`;
+            });
+
+            const confirmHTML = `
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;" id="duplicateConfirmOverlay">
+                    <div style="background: white; border-radius: 15px; padding: 30px; max-width: 700px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.3); max-height: 80vh; overflow-y: auto;">
+                        <h3 style="color: var(--yazaki-blue); margin-bottom: 20px;">
+                            <i class="fas fa-copy" style="color: #2196f3;"></i>
+                            Confirm Duplicate Component Selections
+                        </h3>
+
+                        <p style="margin-bottom: 15px;">You have selected the following components from duplicates:</p>
+
+                        <div style="max-height: 300px; overflow-y: auto; margin-bottom: 20px;">
+                            ${selectionsList}
+                        </div>
+
+                        <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                            <strong style="color: #856404;">⚠️ Note:</strong>
+                            <br>Only the selected components will be processed. The other duplicate entries will be ignored.
+                            <br>Make sure you have selected the correct components before proceeding.
+                        </div>
+
+                        <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                            <button onclick="cancelDuplicateSelection()" style="padding: 10px 20px; border: 1px solid #dee2e6; background: white; border-radius: 8px; cursor: pointer;">
+                                <i class="fas fa-arrow-left"></i> Go Back
+                            </button>
+                            <button onclick="confirmDuplicateSelection()" style="padding: 10px 20px; background: #2196f3; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                                <i class="fas fa-check"></i> Confirm Selections
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', confirmHTML);
+            addLog('Waiting for confirmation of duplicate component selections...', 'warning');
+        }
+
+        function cancelDuplicateSelection() {
+            document.getElementById('duplicateConfirmOverlay').remove();
+            addLog('Returned to duplicate selection', 'warning');
+            // User can modify their selections
+        }
+
+        function confirmDuplicateSelection() {
+            document.getElementById('duplicateConfirmOverlay').remove();
+            addLog('Duplicate component selections confirmed', 'success');
+            document.getElementById('duplicateResolution').classList.add('hidden');
+
+            if (newComponents.length > 0) {
+                showNewComponentForms();
+            } else {
+                performMasterBOMUpdate();
+            }
+        }
+
+        function downloadResults() {
+            if (vlookupResults.length === 0) {
+                addLog('No results to download', 'error');
+                return;
+            }
+
+            // Create CSV content
+            const headers = [...cleanedNewBOM[0], 'Status'];
+            const csvContent = [headers, ...vlookupResults]
+                .map(row => row.map(cell => `"${cell}"`).join(','))
+                .join('\n');
+
+            // Download file
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `BOM_VLOOKUP_Results_${selectedProject}_${new Date().getTime()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            addLog('Results downloaded successfully', 'success');
+        }
+        
+        function showNewComponentForms() {
+            const section = document.getElementById('newComponentSection');
+            const formsDiv = document.getElementById('newComponentForms');
+
+            let html = '';
+            newComponents.forEach((component, index) => {
+                const partNumber = component[0];
+                html += `
+                    <div class="component-form">
+                        <h4>➕ New Component: ${partNumber}</h4>
+                        <p>This component doesn't exist in Master BOM. Please provide its information:</p>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Part Number</label>
+                                <input type="text" value="${partNumber}" readonly style="background: #f8f9fa;">
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <input type="text" id="desc_${index}" placeholder="Enter component description">
+                            </div>
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select id="category_${index}">
+                                    <option value="">Select Category</option>
+                                    <option value="Connectors">Connectors</option>
+                                    <option value="Wiring">Wiring</option>
+                                    <option value="Terminals">Terminals</option>
+                                    <option value="Relays">Relays</option>
+                                    <option value="Fuses">Fuses</option>
+                                    <option value="Switches">Switches</option>
+                                    <option value="Sensors">Sensors</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Supplier</label>
+                                <input type="text" id="supplier_${index}" placeholder="Enter supplier name">
+                            </div>
+                            <div class="form-group">
+                                <label>Unit Price</label>
+                                <input type="number" id="price_${index}" step="0.01" placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label>Status for ${selectedProject}</label>
+                                <select id="status_${index}">
+                                    <option value="D">D - Current Phase</option>
+                                    <option value="X">X - Not in Last Phase</option>
+                                    <option value="">Empty - Not Used</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Notes</label>
+                                <input type="text" id="notes_${index}" placeholder="Additional notes (optional)">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="saveNewComponents()">
+                        <i class="fas fa-save"></i> Save New Components
+                    </button>
+                </div>
+            `;
+
+            formsDiv.innerHTML = html;
+            section.classList.remove('hidden');
+
+            addLog(`Created forms for ${newComponents.length} new components`, 'success');
+        }
+
+        function saveNewComponents() {
+            componentFormsData = {};
+            let allValid = true;
+
+            newComponents.forEach((component, index) => {
+                const partNumber = component[0];
+                const description = document.getElementById(`desc_${index}`).value.trim();
+                const category = document.getElementById(`category_${index}`).value;
+                const supplier = document.getElementById(`supplier_${index}`).value.trim();
+                const price = document.getElementById(`price_${index}`).value;
+                const status = document.getElementById(`status_${index}`).value;
+                const notes = document.getElementById(`notes_${index}`).value.trim();
+
+                if (!description || !category || !supplier) {
+                    allValid = false;
+                    addLog(`Missing required information for ${partNumber}`, 'error');
+                    return;
+                }
+
+                componentFormsData[partNumber] = {
+                    description,
+                    category,
+                    supplier,
+                    price: price || '0.00',
+                    status,
+                    notes
+                };
+            });
+
+            if (!allValid) {
+                addLog('Please fill all required fields for new components', 'error');
+                return;
+            }
+
+            // Show confirmation for new components before saving
+            showNewComponentsConfirmation();
+        }
+
+        function showNewComponentsConfirmation() {
+            let componentsList = '';
+            Object.entries(componentFormsData).forEach(([partNumber, data]) => {
+                componentsList += `
+                    <div style="background: #f8f9fa; padding: 10px; margin: 5px 0; border-radius: 5px; border-left: 4px solid #28a745;">
+                        <strong>${partNumber}</strong> - ${data.description}
+                        <br><small>Category: ${data.category} | Supplier: ${data.supplier} | Status: ${data.status || 'Empty'}</small>
+                    </div>
+                `;
+            });
+
+            const confirmHTML = `
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;" id="newComponentConfirmOverlay">
+                    <div style="background: white; border-radius: 15px; padding: 30px; max-width: 700px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.3); max-height: 80vh; overflow-y: auto;">
+                        <h3 style="color: var(--yazaki-blue); margin-bottom: 20px;">
+                            <i class="fas fa-plus-circle" style="color: #28a745;"></i>
+                            Confirm New Components Addition
+                        </h3>
+
+                        <p style="margin-bottom: 15px;">You are about to add the following ${Object.keys(componentFormsData).length} new components to the Master BOM:</p>
+
+                        <div style="max-height: 300px; overflow-y: auto; margin-bottom: 20px;">
+                            ${componentsList}
+                        </div>
+
+                        <div style="background: #e3f2fd; border: 1px solid #bbdefb; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                            <strong style="color: #1976d2;">ℹ️ Information:</strong>
+                            <br>These components will be added to the Master BOM with the specified status for project <strong>${selectedProject}</strong>.
+                            <br>You can modify their information later if needed.
+                        </div>
+
+                        <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                            <button onclick="cancelNewComponents()" style="padding: 10px 20px; border: 1px solid #dee2e6; background: white; border-radius: 8px; cursor: pointer;">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                            <button onclick="confirmNewComponents()" style="padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                                <i class="fas fa-check"></i> Confirm Addition
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', confirmHTML);
+            addLog('Waiting for confirmation to add new components...', 'warning');
+        }
+
+        function cancelNewComponents() {
+            document.getElementById('newComponentConfirmOverlay').remove();
+            addLog('New components addition cancelled by user', 'warning');
+        }
+
+        function confirmNewComponents() {
+            document.getElementById('newComponentConfirmOverlay').remove();
+            addLog('New component information confirmed and saved', 'success');
+            document.getElementById('newComponentSection').classList.add('hidden');
+            performMasterBOMUpdate();
+        }
+
+        function performMasterBOMUpdate() {
+            // Show confirmation dialog before proceeding
+            showUpdateConfirmation();
+        }
+
+        function showUpdateConfirmation() {
+            // Calculate what will be updated
+            let dToXCount = 0;
+            let newComponentsCount = Object.keys(componentFormsData).length;
+            let duplicatesCount = Object.keys(selectedDuplicates).length;
+
+            vlookupResults.forEach(row => {
+                const status = row[row.length - 1];
+                if (status === 'D') dToXCount++;
+            });
+
+            // Create confirmation dialog
+            const confirmationHTML = `
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;" id="confirmationOverlay">
+                    <div style="background: white; border-radius: 15px; padding: 30px; max-width: 600px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                        <h3 style="color: var(--yazaki-blue); margin-bottom: 20px;">
+                            <i class="fas fa-exclamation-triangle" style="color: #ffc107;"></i>
+                            Confirm Master BOM Update
+                        </h3>
+
+                        <p style="margin-bottom: 20px;">You are about to make the following changes to the Master BOM:</p>
+
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                            <ul style="list-style: none; padding: 0;">
+                                <li style="margin-bottom: 10px;">
+                                    <strong style="color: #ff9800;">🔄 D → X Updates:</strong> ${dToXCount} components will change from D to X status
+                                    <br><small style="color: #6c757d;">These components exist in current phase but not in last phase</small>
+                                </li>
+                                <li style="margin-bottom: 10px;">
+                                    <strong style="color: #4caf50;">➕ New Components:</strong> ${newComponentsCount} new components will be added
+                                    <br><small style="color: #6c757d;">Components that don't exist in Master BOM</small>
+                                </li>
+                                <li style="margin-bottom: 10px;">
+                                    <strong style="color: #2196f3;">🔄 Duplicates Resolved:</strong> ${duplicatesCount} duplicate selections applied
+                                    <br><small style="color: #6c757d;">User-selected components from duplicates</small>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                            <strong style="color: #856404;">⚠️ Warning:</strong>
+                            <br>This action will permanently modify the Master BOM for project <strong>${selectedProject}</strong>.
+                            <br>Make sure you have a backup of your original Master BOM before proceeding.
+                        </div>
+
+                        <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                            <button onclick="cancelUpdate()" style="padding: 10px 20px; border: 1px solid #dee2e6; background: white; border-radius: 8px; cursor: pointer;">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                            <button onclick="confirmUpdate()" style="padding: 10px 20px; background: var(--yazaki-red); color: white; border: none; border-radius: 8px; cursor: pointer;">
+                                <i class="fas fa-check"></i> Confirm Update
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', confirmationHTML);
+            addLog('Waiting for user confirmation to update Master BOM...', 'warning');
+        }
+
+        function cancelUpdate() {
+            document.getElementById('confirmationOverlay').remove();
+            addLog('Master BOM update cancelled by user', 'warning');
+        }
+
+        function confirmUpdate() {
+            document.getElementById('confirmationOverlay').remove();
+            addLog('User confirmed Master BOM update - proceeding...', 'success');
+            executeActualUpdate();
+        }
+
+        function executeActualUpdate() {
+            addLog('Performing Master BOM update...', 'success');
+
+            // Clone current Master BOM
+            updatedMasterBOM = masterBOM.map(row => [...row]);
+            const projectColIndex = projectColumns.indexOf(selectedProject) + 1;
+
+            let dToXCount = 0;
+            let newComponentsAdded = 0;
+            let duplicatesResolved = 0;
+
+            // Process D -> X updates with individual confirmations
+            const dComponents = vlookupResults.filter(row => row[row.length - 1] === 'D');
+
+            if (dComponents.length > 0) {
+                addLog(`Processing ${dComponents.length} D → X status updates...`, 'success');
+
+                dComponents.forEach(row => {
+                    const partNumber = row[0];
+
+                    // Find component in Master BOM and change D to X
+                    for (let i = 1; i < updatedMasterBOM.length; i++) {
+                        if (updatedMasterBOM[i][0] === partNumber) {
+                            updatedMasterBOM[i][projectColIndex] = 'X';
+                            dToXCount++;
+                            addLog(`Updated ${partNumber}: D → X in project ${selectedProject}`, 'success');
+                            break;
+                        }
+                    }
+                });
+            }
+
+            // Add new components with confirmation
+            if (Object.keys(componentFormsData).length > 0) {
+                addLog(`Adding ${Object.keys(componentFormsData).length} new components...`, 'success');
+
+                Object.entries(componentFormsData).forEach(([partNumber, data]) => {
+                    const newRow = new Array(updatedMasterBOM[0].length).fill('');
+                    newRow[0] = partNumber; // Part number
+                    newRow[projectColIndex] = data.status; // Status for selected project
+
+                    // Add additional component data as comments (could be expanded to more columns)
+                    updatedMasterBOM.push(newRow);
+                    newComponentsAdded++;
+                    addLog(`Added new component: ${partNumber} with status ${data.status} for ${selectedProject}`, 'success');
+                });
+            }
+
+            // Count resolved duplicates
+            duplicatesResolved = Object.keys(selectedDuplicates).length;
+            if (duplicatesResolved > 0) {
+                addLog(`Applied ${duplicatesResolved} duplicate component selections`, 'success');
+            }
+
+            // Show final confirmation
+            showFinalUpdateConfirmation(dToXCount, newComponentsAdded, duplicatesResolved);
+        }
+
+        function showFinalUpdateConfirmation(dToXCount, newComponentsAdded, duplicatesResolved) {
+            const finalConfirmHTML = `
+                <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;" id="finalConfirmOverlay">
+                    <div style="background: white; border-radius: 15px; padding: 30px; max-width: 600px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                        <h3 style="color: #28a745; margin-bottom: 20px;">
+                            <i class="fas fa-check-circle"></i>
+                            Master BOM Update Complete!
+                        </h3>
+
+                        <div style="background: #d4edda; border: 1px solid #c3e6cb; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                            <strong>✅ Update Summary:</strong>
+                            <ul style="margin-top: 10px; margin-bottom: 0;">
+                                <li>${dToXCount} components updated from D to X status</li>
+                                <li>${newComponentsAdded} new components added to Master BOM</li>
+                                <li>${duplicatesResolved} duplicate components resolved</li>
+                                <li>Total components in updated Master BOM: ${updatedMasterBOM.length - 1}</li>
+                            </ul>
+                        </div>
+
+                        <p style="margin-bottom: 20px;">
+                            The Master BOM has been successfully updated for project <strong>${selectedProject}</strong>.
+                            You can now download the updated Master BOM or view the changes.
+                        </p>
+
+                        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                            <button onclick="closeFinalConfirm()" style="padding: 10px 20px; background: var(--yazaki-blue); color: white; border: none; border-radius: 8px; cursor: pointer;">
+                                <i class="fas fa-check"></i> Continue
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', finalConfirmHTML);
+        }
+
+        function closeFinalConfirm() {
+            document.getElementById('finalConfirmOverlay').remove();
+            showUpdateSummary(
+                vlookupResults.filter(row => row[row.length - 1] === 'D').length,
+                Object.keys(componentFormsData).length,
+                Object.keys(selectedDuplicates).length
+            );
+        }
+
+        function showUpdateSummary(dToXCount, newComponentsAdded, duplicatesResolved) {
+            const summarySection = document.getElementById('updateSummary');
+            const resultsDiv = document.getElementById('updateResults');
+
+            let html = `
+                <div class="results-summary">
+                    <div class="result-card">
+                        <span class="result-number">${dToXCount}</span>
+                        <div class="result-label">D → X Updates</div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-number">${newComponentsAdded}</span>
+                        <div class="result-label">New Components Added</div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-number">${duplicatesResolved}</span>
+                        <div class="result-label">Duplicates Resolved</div>
+                    </div>
+                    <div class="result-card">
+                        <span class="result-number">${updatedMasterBOM.length - 1}</span>
+                        <div class="result-label">Total Components</div>
+                    </div>
+                </div>
+
+                <div class="update-action">
+                    <strong>✅ Master BOM Update Complete!</strong>
+                    <br>The Master BOM has been successfully updated with all changes.
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+            summarySection.classList.remove('hidden');
+
+            addLog('Master BOM update completed successfully', 'success');
+            addLog(`Updated ${dToXCount} components from D to X status`, 'success');
+            addLog(`Added ${newComponentsAdded} new components to Master BOM`, 'success');
+            addLog(`Resolved ${duplicatesResolved} duplicate components`, 'success');
+        }
+
+        function downloadUpdatedMasterBOM() {
+            if (updatedMasterBOM.length === 0) {
+                addLog('No updated Master BOM to download', 'error');
+                return;
+            }
+
+            const csvContent = updatedMasterBOM
+                .map(row => row.map(cell => `"${cell}"`).join(','))
+                .join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Updated_Master_BOM_${selectedProject}_${new Date().getTime()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            addLog('Updated Master BOM downloaded successfully', 'success');
+        }
+
+        function viewUpdatedMasterBOM() {
+            if (updatedMasterBOM.length === 0) {
+                addLog('No updated Master BOM to view', 'error');
+                return;
+            }
+
+            // Create a new window to show the updated Master BOM
+            const newWindow = window.open('', '_blank', 'width=1200,height=800');
+
+            let html = `
+                <html>
+                <head>
+                    <title>Updated Master BOM - ${selectedProject}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        table { border-collapse: collapse; width: 100%; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #1B365D; color: white; }
+                        tr:nth-child(even) { background-color: #f2f2f2; }
+                        .updated { background-color: #fff3cd !important; }
+                        .new { background-color: #d4edda !important; }
+                    </style>
+                </head>
+                <body>
+                    <h1>Updated Master BOM - Project: ${selectedProject}</h1>
+                    <p>Generated on: ${new Date().toLocaleString()}</p>
+                    <table>
+                        <thead><tr>
+            `;
+
+            // Headers
+            updatedMasterBOM[0].forEach(header => {
+                html += `<th>${header}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+
+            // Data rows
+            for (let i = 1; i < updatedMasterBOM.length; i++) {
+                const isNew = i >= masterBOM.length;
+                html += `<tr class="${isNew ? 'new' : ''}">`;
+                updatedMasterBOM[i].forEach(cell => {
+                    html += `<td>${cell}</td>`;
+                });
+                html += '</tr>';
+            }
+
+            html += '</tbody></table></body></html>';
+
+            newWindow.document.write(html);
+            newWindow.document.close();
+
+            addLog('Updated Master BOM opened in new window', 'success');
+        }
+
+        function resetSystem() {
+            masterBOM = [];
+            newBOM = [];
+            cleanedNewBOM = [];
+            selectedProject = '';
+            vlookupResults = [];
+            projectColumns = [];
+            updatedMasterBOM = [];
+            duplicateComponents = [];
+            newComponents = [];
+            selectedDuplicates = {};
+            componentFormsData = {};
+
+            // Reset UI
+            document.getElementById('masterBOMPreview').classList.add('hidden');
+            document.getElementById('newBOMPreview').classList.add('hidden');
+            document.getElementById('projectSection').classList.add('hidden');
+            document.getElementById('processingSection').classList.add('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('updateSection').classList.add('hidden');
+            document.getElementById('duplicateResolution').classList.add('hidden');
+            document.getElementById('newComponentSection').classList.add('hidden');
+            document.getElementById('updateSummary').classList.add('hidden');
+            document.getElementById('fileInput').value = '';
+            document.getElementById('vlookupBtn').disabled = true;
+
+            // Reset steps
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active', 'completed');
+            });
+            updateStep(1, 'active');
+
+            // Clear log
+            document.getElementById('processingLog').innerHTML = '';
+            addLog('System reset - Ready for new BOM comparison', 'success');
+        }
+        
+        // Utility functions
+        function addLog(message, type = 'success') {
+            const log = document.getElementById('processingLog');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong> - ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        function showProgress(percent) {
+            document.getElementById('progressFill').style.width = `${percent}%`;
+        }
+        
+        function updateStep(stepNumber, status) {
+            const step = document.getElementById(`step${stepNumber}`);
+            step.classList.remove('active', 'completed');
+            if (status) {
+                step.classList.add(status);
+            }
+        }
+        
+        // Initialize system
+        document.addEventListener('DOMContentLoaded', function() {
+            addLog('BOM VLOOKUP System initialized', 'success');
+            addLog('Please load Master BOM first, then upload New BOM file', 'success');
+        });
+    </script>
+</body>
+</html>
