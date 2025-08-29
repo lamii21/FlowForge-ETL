@@ -1,0 +1,21 @@
+Part Number,Project_Alpha,Project_Beta,Project_Gamma,Project_Delta,Project_Echo,Description,Category
+YZK-001-ABC,D,X,,D,D,Main Harness Assembly,Harness
+YZK-002-DEF,X,D,D,,X,Secondary Connector,Connector
+YZK-003-GHI,D,,X,D,D,Terminal Block,Terminal
+YZK-004-JKL,,D,D,X,,Wire Bundle 1.5mm,Wire
+YZK-005-MNO,D,D,,D,D,Protective Sleeve,Protection
+YZK-006-PQR,X,,D,,X,Relay Socket,Relay
+YZK-007-STU,D,X,X,D,D,Fuse Holder,Fuse
+YZK-008-VWX,,D,D,D,,Ground Terminal,Terminal
+YZK-009-YZA,D,,,X,D,Splice Connector,Connector
+YZK-010-BCD,X,D,D,,X,Heat Shrink Tube,Protection
+YZK-011-EFG,D,D,X,D,D,Power Distribution,Distribution
+YZK-012-HIJ,,X,D,,D,Signal Wire 0.5mm,Wire
+YZK-013-KLM,D,,D,D,X,Diagnostic Connector,Connector
+YZK-014-NOP,X,D,,X,D,Rubber Grommet,Protection
+YZK-015-QRS,D,X,D,D,,Junction Box,Box
+ABC-123,D,X,,D,D,Legacy Component 1,Legacy
+DEF-456,X,D,D,,X,Legacy Component 2,Legacy
+GHI-789,D,,X,D,D,Legacy Component 3,Legacy
+JKL-012,,D,D,X,,Legacy Component 4,Legacy
+MNO-345,D,D,,D,D,Legacy Component 5,Legacy

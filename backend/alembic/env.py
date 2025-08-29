@@ -1,7 +1,5 @@
-"""
-FlowForge ETL System - Alembic Environment Configuration
-Database migration environment setup
-"""
+"""FlowForge ETL System - Alembic Environment Configuration
+Database migration environment setup"""
 
 from logging.config import fileConfig
 from sqlalchemy import engine_from_config

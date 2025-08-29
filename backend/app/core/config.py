@@ -4,7 +4,8 @@ Centralized configuration management using Pydantic Settings
 """
 
 from typing import List, Optional
-from pydantic import BaseSettings, validator
+from pydantic_settings import BaseSettings
+from pydantic import field_validator
 import os
 
 
@@ -62,31 +63,36 @@ class Settings(BaseSettings):
     # Monitoring
     SENTRY_DSN: Optional[str] = None
     
-    @validator("CORS_ORIGINS", pre=True)
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
     def assemble_cors_origins(cls, v):
         if isinstance(v, str):
             return [i.strip() for i in v.split(",")]
         return v
-    
-    @validator("ALLOWED_HOSTS", pre=True)
+
+    @field_validator("ALLOWED_HOSTS", mode="before")
+    @classmethod
     def assemble_allowed_hosts(cls, v):
         if isinstance(v, str):
             return [i.strip() for i in v.split(",")]
         return v
-    
-    @validator("ALLOWED_FILE_EXTENSIONS", pre=True)
+
+    @field_validator("ALLOWED_FILE_EXTENSIONS", mode="before")
+    @classmethod
     def assemble_file_extensions(cls, v):
         if isinstance(v, str):
             return [i.strip() for i in v.split(",")]
         return v
-    
-    @validator("DATABASE_URL", pre=True)
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
     def validate_database_url(cls, v):
         if not v:
             raise ValueError("DATABASE_URL is required")
         return v
-    
-    @validator("SECRET_KEY", pre=True)
+
+    @field_validator("SECRET_KEY", mode="before")
+    @classmethod
     def validate_secret_key(cls, v):
         if not v:
             raise ValueError("SECRET_KEY is required")

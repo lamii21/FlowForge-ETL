@@ -1,0 +1,16 @@
+Part Number,Quantity,Description,Notes
+YZK-001-ABC,5,Main Harness Assembly,Required for production
+YZK-002-DEF,10,Secondary Connector,Standard connector
+YZK-003-GHI,8,Terminal Block,High current rating
+NEW-PART-001,3,New Component 1,Not in master BOM
+YZK-005-MNO,15,Protective Sleeve,Heat resistant
+YZK-006-PQR,2,Relay Socket,12V relay
+NEW-PART-002,7,New Component 2,Not in master BOM
+YZK-008-VWX,20,Ground Terminal,Copper terminal
+YZK-009-YZA,4,Splice Connector,Waterproof
+ABC-123,6,Legacy Component 1,Old part number format
+DEF-456,12,Legacy Component 2,Old part number format
+NEW-PART-003,9,New Component 3,Not in master BOM
+YZK-011-EFG,3,Power Distribution,Main power hub
+YZK-013-KLM,8,Diagnostic Connector,OBD compatible
+UNKNOWN-PART,1,Unknown Component,Needs investigation

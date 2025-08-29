@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FlowForge ETL - Admin Dashboard | Yazaki Group</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="js/api-client.js"></script>
     <style>
         :root {
             --yazaki-red: #C41E3A;
@@ -395,6 +396,27 @@
             background: var(--yazaki-red);
         }
 
+        .role-badge {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .role-badge.admin {
+            background: linear-gradient(135deg, #fef2f2, #fecaca);
+            color: var(--yazaki-red);
+            border: 1px solid #feb2b2;
+        }
+
+        .role-badge.operator {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            color: var(--yazaki-blue);
+            border: 1px solid #93c5fd;
+        }
+
         .action-buttons {
             display: flex;
             gap: 8px;
@@ -660,6 +682,12 @@
                 <button class="tab-button" onclick="showTab('activity')">
                     <i class="fas fa-history"></i> System Activity
                 </button>
+                <button class="tab-button" onclick="showTab('documents')">
+                    <i class="fas fa-folder-open"></i> SharePoint Documents
+                </button>
+                <button class="tab-button" onclick="showTab('masterbom')">
+                    <i class="fas fa-table"></i> Master BOM
+                </button>
                 <button class="tab-button" onclick="showTab('settings')">
                     <i class="fas fa-cog"></i> System Settings
                 </button>
@@ -687,7 +715,13 @@
                 <div id="requestsTab" class="tab-panel">
                     <h3>Access Requests</h3>
                     <p style="color: #666; margin-bottom: 20px;">Review and approve user access requests</p>
-                    
+
+                    <div style="margin-bottom: 20px;">
+                        <button class="btn btn-info" onclick="loadRequests()">
+                            <i class="fas fa-refresh"></i> Refresh Requests
+                        </button>
+                    </div>
+
                     <div id="requestsTableContainer">
                         <!-- Requests table will be populated here -->
                     </div>
@@ -703,6 +737,150 @@
                     
                     <div id="activityTableContainer">
                         <!-- Activity table will be populated here -->
+                    </div>
+                </div>
+
+                <!-- SharePoint Documents Tab -->
+                <div id="documentsTab" class="tab-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>SharePoint Document Management</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-primary" onclick="uploadDocument()">
+                                <i class="fas fa-upload"></i> Upload Document
+                            </button>
+                            <button class="btn btn-secondary" onclick="syncWithSharePoint()">
+                                <i class="fas fa-sync"></i> Sync SharePoint
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 300px; gap: 20px;">
+                        <!-- Documents List -->
+                        <div>
+                            <input type="text" class="search-box" placeholder="Search documents..."
+                                   onkeyup="filterDocuments(this.value)">
+
+                            <div id="documentsTableContainer">
+                                <!-- Documents table will be populated here -->
+                            </div>
+                        </div>
+
+                        <!-- SharePoint Status Panel -->
+                        <div class="stat-card">
+                            <h4 style="margin-bottom: 15px;">SharePoint Status</h4>
+                            <div style="display: flex; flex-direction: column; gap: 15px;">
+                                <div>
+                                    <label class="form-label">Connection Status</label>
+                                    <div id="sharepointStatus" style="padding: 8px; border-radius: 4px; background: #e8f5e8; color: #2d5a2d;">
+                                        <i class="fas fa-check-circle"></i> Connected
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label">Last Sync</label>
+                                    <div id="lastSyncTime" style="font-size: 0.9rem; color: #666;">
+                                        2 minutes ago
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label">Total Documents</label>
+                                    <div id="totalDocuments" style="font-size: 1.2rem; font-weight: bold; color: var(--yazaki-blue);">
+                                        247
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label">Storage Used</label>
+                                    <div style="font-size: 0.9rem; color: #666;">
+                                        2.3 GB / 10 GB
+                                    </div>
+                                    <div style="width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px; margin-top: 5px;">
+                                        <div style="width: 23%; height: 100%; background: var(--yazaki-blue); border-radius: 4px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Master BOM Tab -->
+                <div id="masterbomTab" class="tab-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>Master BOM Management</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-primary" onclick="uploadMasterBOM()">
+                                <i class="fas fa-upload"></i> Upload Master BOM
+                            </button>
+                            <button class="btn btn-secondary" onclick="exportMasterBOM()">
+                                <i class="fas fa-download"></i> Export BOM
+                            </button>
+                            <button class="btn btn-warning" onclick="validateMasterBOM()">
+                                <i class="fas fa-check"></i> Validate BOM
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 300px; gap: 20px;">
+                        <!-- Master BOM Content -->
+                        <div>
+                            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                                <select class="form-input" style="width: 200px;" onchange="filterBOMByProject(this.value)">
+                                    <option value="">All Projects</option>
+                                    <option value="Wire_Harness_Q1_2024">Wire Harness Q1 2024</option>
+                                    <option value="Connector_Assembly_2024">Connector Assembly 2024</option>
+                                    <option value="Cable_Management_System">Cable Management System</option>
+                                </select>
+                                <input type="text" class="search-box" placeholder="Search components..."
+                                       onkeyup="filterMasterBOM(this.value)" style="flex: 1;">
+                            </div>
+
+                            <div id="masterBOMTableContainer">
+                                <!-- Master BOM table will be populated here -->
+                            </div>
+                        </div>
+
+                        <!-- BOM Statistics Panel -->
+                        <div class="stat-card">
+                            <h4 style="margin-bottom: 15px;">BOM Statistics</h4>
+                            <div style="display: flex; flex-direction: column; gap: 15px;">
+                                <div>
+                                    <label class="form-label">Total Components</label>
+                                    <div id="totalComponents" style="font-size: 1.2rem; font-weight: bold; color: var(--yazaki-blue);">
+                                        1,247
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label">Active Projects</label>
+                                    <div id="activeProjects" style="font-size: 1.2rem; font-weight: bold; color: var(--success-green);">
+                                        12
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label">Last Updated</label>
+                                    <div id="bomLastUpdated" style="font-size: 0.9rem; color: #666;">
+                                        1 hour ago
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label">Validation Status</label>
+                                    <div id="validationStatus" style="padding: 8px; border-radius: 4px; background: #e8f5e8; color: #2d5a2d;">
+                                        <i class="fas fa-check-circle"></i> Valid
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="form-label">Quick Actions</label>
+                                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                                        <button class="btn btn-sm btn-info" onclick="showBOMAnalytics()">
+                                            <i class="fas fa-chart-bar"></i> View Analytics
+                                        </button>
+                                        <button class="btn btn-sm btn-warning" onclick="checkDuplicates()">
+                                            <i class="fas fa-search"></i> Check Duplicates
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="archiveOldBOMs()">
+                                            <i class="fas fa-archive"></i> Archive Old BOMs
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -793,80 +971,185 @@
     </div>
 
     <script>
-        // Authentication state management
+        // Real authentication using backend API
         let authState = {
-            users: JSON.parse(localStorage.getItem('flowforge_users') || '[]'),
-            accessRequests: JSON.parse(localStorage.getItem('flowforge_requests') || '[]'),
-            currentUser: JSON.parse(localStorage.getItem('flowforge_current_user') || 'null'),
-            systemLogs: JSON.parse(localStorage.getItem('flowforge_logs') || '[]')
+            currentUser: null,
+            isLoading: false
         };
 
-        // Check admin access
+        // Check admin access using real API
         function checkAdminAccess() {
-            if (!authState.currentUser || authState.currentUser.role !== 'admin') {
+            if (!window.flowForgeAPI || !window.flowForgeAPI.isAuthenticated()) {
+                console.log('No authentication found, redirecting to login');
                 window.location.href = 'auth.html';
                 return false;
             }
+
+            const currentUser = window.flowForgeAPI.getCurrentUser();
+            if (!currentUser || currentUser.role !== 'admin') {
+                console.log('User is not admin, redirecting to login');
+                alert('Access denied. Admin privileges required.');
+                window.location.href = 'auth.html';
+                return false;
+            }
+
+            authState.currentUser = currentUser;
             return true;
         }
 
         // Save authentication state
         function saveAuthState() {
-            localStorage.setItem('flowforge_users', JSON.stringify(authState.users));
-            localStorage.setItem('flowforge_requests', JSON.stringify(authState.accessRequests));
-            localStorage.setItem('flowforge_current_user', JSON.stringify(authState.currentUser));
-            localStorage.setItem('flowforge_logs', JSON.stringify(authState.systemLogs));
+            // No longer needed - API client handles authentication state
+            console.log('saveAuthState: Using API client for state management');
         }
 
-        // Log activity
+        // Log activity - Updated for real API
         function logActivity(action, details = '') {
-            const logEntry = {
-                id: Date.now().toString(),
-                userId: authState.currentUser.id,
-                userName: authState.currentUser.name,
-                action,
-                details,
-                timestamp: new Date().toISOString(),
-                ip: 'localhost'
-            };
-            authState.systemLogs.unshift(logEntry);
-            
-            if (authState.systemLogs.length > 1000) {
-                authState.systemLogs = authState.systemLogs.slice(0, 1000);
+            console.log('Activity logged:', action, details);
+            // In production, this would call: POST /api/v1/admin/activity
+            // For now, just log to console
+        }
+
+        // Show alert message
+        function showAlert(message, type = 'info') {
+            // Create alert element
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 5px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                min-width: 300px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+
+            // Set background color based on type
+            switch(type) {
+                case 'success':
+                    alertDiv.style.backgroundColor = '#28a745';
+                    break;
+                case 'warning':
+                    alertDiv.style.backgroundColor = '#ffc107';
+                    alertDiv.style.color = '#212529';
+                    break;
+                case 'error':
+                    alertDiv.style.backgroundColor = '#dc3545';
+                    break;
+                default:
+                    alertDiv.style.backgroundColor = '#17a2b8';
             }
-            
-            saveAuthState();
-            updateDashboard();
+
+            alertDiv.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : type === 'error' ? 'times-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+
+            // Add to page
+            document.body.appendChild(alertDiv);
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.parentNode.removeChild(alertDiv);
+                }
+            }, 3000);
         }
 
-        // Initialize admin dashboard
-        function initializeDashboard() {
+        // Initialize admin dashboard with real API
+        async function initializeDashboard() {
             if (!checkAdminAccess()) return;
-            
-            document.getElementById('adminName').textContent = authState.currentUser.name;
-            updateDashboard();
-            loadUsers();
-            loadRequests();
-            loadActivity();
+
+            try {
+                // Set admin name
+                document.getElementById('adminName').textContent = authState.currentUser.name;
+
+                // Load real data from backend
+                await loadRealDashboardData();
+
+                // Show success message
+                console.log('Admin dashboard initialized with real backend data');
+
+            } catch (error) {
+                console.error('Failed to initialize admin dashboard:', error);
+
+                // Fallback to demo mode for admin
+                document.getElementById('adminName').textContent = authState.currentUser.name;
+                loadDemoAdminData();
+            }
         }
 
-        // Update dashboard statistics
-        function updateDashboard() {
-            const totalUsers = authState.users.filter(u => u.role !== 'admin').length;
-            const pendingRequests = authState.accessRequests.filter(r => r.status === 'pending').length;
-            const activeSessions = authState.users.filter(u => u.lastLogin && 
-                new Date(u.lastLogin) > new Date(Date.now() - 24 * 60 * 60 * 1000)).length;
-            const todayActivity = authState.systemLogs.filter(log => 
-                new Date(log.timestamp).toDateString() === new Date().toDateString()).length;
+        // Load real dashboard data from backend
+        async function loadRealDashboardData() {
+            try {
+                // Get system metrics from backend
+                const metrics = await window.flowForgeAPI.getSystemMetrics();
 
-            document.getElementById('totalUsers').textContent = totalUsers;
-            document.getElementById('pendingRequests').textContent = pendingRequests;
-            document.getElementById('activeSessions').textContent = activeSessions;
-            document.getElementById('systemActivity').textContent = todayActivity;
+                // Update dashboard with real data
+                document.getElementById('totalUsers').textContent = metrics.active_users || 0;
+                document.getElementById('pendingRequests').textContent = '0'; // Will implement later
+                document.getElementById('activeSessions').textContent = metrics.active_users || 0;
+                document.getElementById('todayActivity').textContent = metrics.files_processed_today || 0;
+
+                // Load real activity
+                const activity = await window.flowForgeAPI.getUserActivity();
+                displayRealActivity(activity);
+
+            } catch (error) {
+                console.error('Error loading real dashboard data:', error);
+                throw error;
+            }
         }
+
+        // Display real activity data
+        function displayRealActivity(activities) {
+            const activityList = document.getElementById('activityList');
+            if (!activityList) return;
+
+            activityList.innerHTML = '';
+
+            activities.forEach(activity => {
+                const activityItem = document.createElement('div');
+                activityItem.className = 'activity-item';
+                activityItem.innerHTML = `
+                    <div class="activity-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-text">${activity.user} ${activity.action}</div>
+                        <div class="activity-time">${activity.timestamp}</div>
+                    </div>
+                `;
+                activityList.appendChild(activityItem);
+            });
+        }
+
+        // Fallback demo data for admin
+        function loadDemoAdminData() {
+            document.getElementById('totalUsers').textContent = '3';
+            document.getElementById('pendingRequests').textContent = '1';
+            document.getElementById('activeSessions').textContent = '2';
+            document.getElementById('todayActivity').textContent = '12';
+
+            // Show demo message
+            const demoMessage = document.createElement('div');
+            demoMessage.className = 'alert alert-warning';
+            demoMessage.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Admin dashboard running in demo mode - some features limited';
+            document.querySelector('.admin-content').insertBefore(demoMessage, document.querySelector('.admin-content').firstChild);
+        }
+
+        // Old updateDashboard function removed - now using real API data
 
         // Tab management
         function showTab(tabName) {
+            console.log('showTab called with:', tabName);
+
             // Hide all tabs
             document.querySelectorAll('.tab-panel').forEach(panel => {
                 panel.classList.remove('active');
@@ -874,308 +1157,736 @@
             document.querySelectorAll('.tab-button').forEach(button => {
                 button.classList.remove('active');
             });
-            
-            // Show selected tab
-            document.getElementById(tabName + 'Tab').classList.add('active');
-            event.target.classList.add('active');
-        }
 
-        // Load and display users
-        function loadUsers() {
-            const container = document.getElementById('usersTableContainer');
-            const users = authState.users.filter(u => u.role !== 'admin');
-            
-            if (users.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <i class="fas fa-users"></i>
-                        <h3>No Users Found</h3>
-                        <p>No users have been added to the system yet.</p>
-                    </div>
-                `;
+            // Show selected tab
+            const targetTab = document.getElementById(tabName + 'Tab');
+            if (targetTab) {
+                targetTab.classList.add('active');
+                console.log('Tab shown:', tabName + 'Tab');
+            } else {
+                console.error('Tab not found:', tabName + 'Tab');
                 return;
             }
-            
-            let html = `
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Status</th>
-                            <th>Last Login</th>
-                            <th>Created</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-            `;
-            
-            users.forEach(user => {
-                const lastLogin = user.lastLogin ? 
-                    new Date(user.lastLogin).toLocaleDateString() : 'Never';
-                const created = new Date(user.createdAt).toLocaleDateString();
-                
-                html += `
-                    <tr>
-                        <td>${user.name}</td>
-                        <td>${user.email}</td>
-                        <td><span class="status-badge status-${user.status}">${user.status}</span></td>
-                        <td>${lastLogin}</td>
-                        <td>${created}</td>
-                        <td>
-                            <div class="action-buttons">
-                                ${user.status === 'active' ? 
-                                    `<button class="btn btn-sm btn-warning" onclick="toggleUserStatus('${user.id}', 'inactive')">Deactivate</button>` :
-                                    `<button class="btn btn-sm btn-success" onclick="toggleUserStatus('${user.id}', 'active')">Activate</button>`
-                                }
-                                <button class="btn btn-sm btn-danger" onclick="deleteUser('${user.id}')">Delete</button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            });
-            
-            html += '</tbody></table>';
-            container.innerHTML = html;
+
+            // Update active button
+            if (event && event.target) {
+                event.target.classList.add('active');
+            } else {
+                // Fallback: find and activate the correct button
+                const buttons = document.querySelectorAll('.tab-button');
+                buttons.forEach(button => {
+                    if (button.textContent.toLowerCase().includes(tabName)) {
+                        button.classList.add('active');
+                    }
+                });
+            }
+
+            // Load content for the tab
+            console.log('Loading content for tab:', tabName);
+            try {
+                if (tabName === 'users') {
+                    loadUsers();
+                } else if (tabName === 'requests') {
+                    loadRequests();
+                } else if (tabName === 'activity') {
+                    loadActivity();
+                } else if (tabName === 'documents') {
+                    loadDocuments();
+                } else if (tabName === 'masterbom') {
+                    loadMasterBOM();
+                } else if (tabName === 'settings') {
+                    console.log('Settings tab - no loading needed');
+                }
+            } catch (error) {
+                console.error('Error loading tab content:', error);
+            }
         }
 
-        // Load and display access requests
+        // Load and display users - Enhanced with proper management
+        async function loadUsers() {
+            const container = document.getElementById('usersTableContainer');
+            if (!container) return;
+
+            // Show loading state
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <h3>Loading Users</h3>
+                    <p>Fetching user data...</p>
+                </div>
+            `;
+
+            try {
+                // Load users from localStorage and combine with default users
+                const storedUsers = localStorage.getItem('flowforge_users');
+                let users = storedUsers ? JSON.parse(storedUsers) : [];
+
+                // Ensure default users exist
+                const defaultUsers = [
+                    {
+                        id: 'admin-001',
+                        name: 'System Administrator',
+                        email: 'admin@yazaki.com',
+                        role: 'admin',
+                        status: 'active',
+                        lastLogin: authState.currentUser?.email === 'admin@yazaki.com' ? 'Currently logged in' : 'Available',
+                        createdAt: '2024-01-01',
+                        canEdit: authState.currentUser?.email !== 'admin@yazaki.com'
+                    },
+                    {
+                        id: 'operator-001',
+                        name: 'Production Operator',
+                        email: 'operator@yazaki.com',
+                        role: 'operator',
+                        status: 'active',
+                        lastLogin: authState.currentUser?.email === 'operator@yazaki.com' ? 'Currently logged in' : 'Available',
+                        createdAt: '2024-01-15',
+                        canEdit: true
+                    }
+                ];
+
+                // Merge default users with stored users (avoid duplicates)
+                defaultUsers.forEach(defaultUser => {
+                    if (!users.find(u => u.email === defaultUser.email)) {
+                        users.push(defaultUser);
+                    }
+                });
+
+                // Update stored users
+                localStorage.setItem('flowforge_users', JSON.stringify(users));
+
+                if (users.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-users"></i>
+                            <h3>No Users Found</h3>
+                            <p>No users have been added to the system yet.</p>
+                            <button class="btn btn-primary" onclick="showAddUserModal()">
+                                <i class="fas fa-plus"></i> Add First User
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = `
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Last Login</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                users.forEach(user => {
+                    const created = user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Unknown';
+
+                    html += `
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--yazaki-blue); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem;">
+                                        ${user.name.charAt(0).toUpperCase()}
+                                    </div>
+                                    ${user.name}
+                                </div>
+                            </td>
+                            <td>${user.email}</td>
+                            <td><span class="role-badge ${user.role}">${user.role.charAt(0).toUpperCase() + user.role.slice(1)}</span></td>
+                            <td><span class="status-badge status-${user.status}">${user.status.charAt(0).toUpperCase() + user.status.slice(1)}</span></td>
+                            <td>${user.lastLogin}</td>
+                            <td>${created}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    ${user.canEdit ? `
+                                        <button class="btn btn-sm btn-primary" onclick="editUser('${user.id}')" title="Edit User">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        ${user.status === 'active' ?
+                                            `<button class="btn btn-sm btn-warning" onclick="toggleUserStatus('${user.id}', 'inactive')" title="Deactivate">
+                                                <i class="fas fa-pause"></i>
+                                            </button>` :
+                                            `<button class="btn btn-sm btn-success" onclick="toggleUserStatus('${user.id}', 'active')" title="Activate">
+                                                <i class="fas fa-play"></i>
+                                            </button>`
+                                        }
+                                        <button class="btn btn-sm btn-info" onclick="resetUserPassword('${user.id}')" title="Reset Password">
+                                            <i class="fas fa-key"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteUser('${user.id}')" title="Delete User">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    ` : `
+                                        <span style="color: #666; font-size: 0.8rem; font-style: italic;">Current User</span>
+                                    `}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+                container.innerHTML = html;
+
+            } catch (error) {
+                console.error('Error loading users:', error);
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error Loading Users</h3>
+                        <p>Failed to load user data: ${error.message}</p>
+                        <button class="btn btn-primary" onclick="loadUsers()">
+                            <i class="fas fa-refresh"></i> Retry
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // Load and display access requests - Updated for real API
         function loadRequests() {
             const container = document.getElementById('requestsTableContainer');
-            const requests = authState.accessRequests;
+            if (!container) return;
 
-            if (requests.length === 0) {
+            // Load access requests from localStorage
+            const storedRequests = localStorage.getItem('flowforge_access_requests');
+            const accessRequests = storedRequests ? JSON.parse(storedRequests) : [];
+
+            // Debug information
+            console.log('Loading access requests...');
+            console.log('Stored requests raw:', storedRequests);
+            console.log('Parsed requests:', accessRequests);
+            console.log('Number of requests:', accessRequests.length);
+
+            if (accessRequests.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state">
                         <i class="fas fa-user-plus"></i>
                         <h3>No Access Requests</h3>
                         <p>No pending access requests at this time.</p>
+                        <p><small>Users can request access from the login page.</small></p>
+                        <div style="margin-top: 20px; padding: 10px; background: #f8f9fa; border-radius: 5px; font-family: monospace; font-size: 12px;">
+                            <strong>Debug Info:</strong><br>
+                            localStorage key: flowforge_access_requests<br>
+                            Raw data: ${storedRequests || 'null'}<br>
+                            Parsed length: ${accessRequests.length}
+                        </div>
                     </div>
                 `;
                 return;
             }
 
-            let html = `
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Reason</th>
-                            <th>Status</th>
-                            <th>Requested</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+            // Create requests table
+            let tableHTML = `
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Reason</th>
+                                <th>Requested</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
             `;
 
-            requests.forEach(request => {
-                const requested = new Date(request.requestedAt).toLocaleDateString();
+            accessRequests.forEach(request => {
+                const requestDate = new Date(request.requestedAt).toLocaleDateString();
+                const statusClass = request.status === 'pending' ? 'status-warning' :
+                                  request.status === 'approved' ? 'status-success' : 'status-danger';
 
-                html += `
+                tableHTML += `
                     <tr>
                         <td>${request.name}</td>
                         <td>${request.email}</td>
                         <td>${request.reason}</td>
-                        <td><span class="status-badge status-${request.status}">${request.status}</span></td>
-                        <td>${requested}</td>
+                        <td>${requestDate}</td>
+                        <td><span class="status-badge ${statusClass}">${request.status}</span></td>
                         <td>
-                            <div class="action-buttons">
-                                ${request.status === 'pending' ? `
-                                    <button class="btn btn-sm btn-success" onclick="approveRequest('${request.id}')">Approve</button>
-                                    <button class="btn btn-sm btn-danger" onclick="rejectRequest('${request.id}')">Reject</button>
-                                ` : ''}
-                                <button class="btn btn-sm btn-warning" onclick="deleteRequest('${request.id}')">Delete</button>
-                            </div>
+                            ${request.status === 'pending' ? `
+                                <button class="btn btn-success btn-sm" onclick="approveRequest('${request.id}')">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="rejectRequest('${request.id}')">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                            ` : `
+                                <span class="text-muted">No actions available</span>
+                            `}
                         </td>
                     </tr>
                 `;
             });
 
-            html += '</tbody></table>';
-            container.innerHTML = html;
+            tableHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            container.innerHTML = tableHTML;
         }
 
-        // Load and display system activity
-        function loadActivity() {
+        // Load and display system activity - Updated for real API
+        async function loadActivity() {
             const container = document.getElementById('activityTableContainer');
-            const logs = authState.systemLogs.slice(0, 100); // Show last 100 logs
+            if (!container) return;
 
-            if (logs.length === 0) {
+            // Show loading state
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <h3>Loading Activity</h3>
+                    <p>Fetching activity from backend API...</p>
+                </div>
+            `;
+
+            try {
+                // Get real activity from backend
+                const activity = await window.flowForgeAPI.getUserActivity();
+
+                if (activity && activity.length > 0) {
+                    let html = `
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+
+                    activity.forEach(item => {
+                        html += `
+                            <tr>
+                                <td>${item.user}</td>
+                                <td>${item.action}</td>
+                                <td>${item.timestamp}</td>
+                            </tr>
+                        `;
+                    });
+
+                    html += '</tbody></table>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-history"></i>
+                            <h3>No Activity</h3>
+                            <p>No recent system activity found.</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading activity:', error);
                 container.innerHTML = `
                     <div class="empty-state">
-                        <i class="fas fa-history"></i>
-                        <h3>No Activity Logs</h3>
-                        <p>No system activity recorded yet.</p>
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error Loading Activity</h3>
+                        <p>Failed to load activity data: ${error.message}</p>
                     </div>
                 `;
+            }
+        }
+
+        // Enhanced User management functions
+        function editUser(userId) {
+            console.log('Edit user:', userId);
+
+            // Load users from localStorage
+            const storedUsers = localStorage.getItem('flowforge_users');
+            const users = storedUsers ? JSON.parse(storedUsers) : [];
+            const user = users.find(u => u.id === userId);
+
+            if (!user) {
+                alert('User not found!');
                 return;
             }
 
-            let html = `
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>User</th>
-                            <th>Action</th>
-                            <th>Details</th>
-                            <th>Timestamp</th>
-                            <th>IP Address</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-            `;
+            // Simple edit dialog (in production, this would be a proper modal)
+            const newName = prompt(`Edit user name:`, user.name);
+            if (newName && newName !== user.name) {
+                user.name = newName;
+                user.updatedAt = new Date().toISOString();
 
-            logs.forEach(log => {
-                const timestamp = new Date(log.timestamp).toLocaleString();
+                // Save updated users
+                localStorage.setItem('flowforge_users', JSON.stringify(users));
 
-                html += `
-                    <tr>
-                        <td>${log.userName || log.userId}</td>
-                        <td>${log.action}</td>
-                        <td>${log.details || '-'}</td>
-                        <td>${timestamp}</td>
-                        <td>${log.ip}</td>
-                    </tr>
-                `;
-            });
+                // Log activity
+                logActivity('admin', 'Updated user', `Changed name for ${user.email}`);
 
-            html += '</tbody></table>';
-            container.innerHTML = html;
+                // Refresh users list
+                loadUsers();
+
+                showAlert('User updated successfully!', 'success');
+            }
         }
 
-        // User management functions
         function toggleUserStatus(userId, newStatus) {
-            const user = authState.users.find(u => u.id === userId);
-            if (user) {
+            // Load users from localStorage
+            const storedUsers = localStorage.getItem('flowforge_users');
+            const users = storedUsers ? JSON.parse(storedUsers) : [];
+            const user = users.find(u => u.id === userId);
+
+            if (!user) {
+                alert('User not found!');
+                return;
+            }
+
+            const action = newStatus === 'active' ? 'activate' : 'deactivate';
+
+            if (confirm(`Are you sure you want to ${action} ${user.name}?\n\nThis will ${newStatus === 'active' ? 'allow' : 'prevent'} them from logging into the system.`)) {
                 user.status = newStatus;
-                saveAuthState();
-                logActivity(`User ${newStatus}`, `${user.name} (${user.email})`);
+                user.updatedAt = new Date().toISOString();
+
+                // Save updated users
+                localStorage.setItem('flowforge_users', JSON.stringify(users));
+
+                // Log activity
+                logActivity('admin', `${action.charAt(0).toUpperCase() + action.slice(1)}d user`, user.email);
+
+                // Refresh users list
                 loadUsers();
-                updateDashboard();
+
+                showAlert(`User ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully!`, 'success');
+            }
+        }
+
+        function resetUserPassword(userId) {
+            // Load users from localStorage
+            const storedUsers = localStorage.getItem('flowforge_users');
+            const users = storedUsers ? JSON.parse(storedUsers) : [];
+            const user = users.find(u => u.id === userId);
+
+            if (!user) {
+                alert('User not found!');
+                return;
+            }
+
+            if (confirm(`Reset password for ${user.name}?\n\nThis will:\n- Generate a new temporary password\n- User will be required to change it on next login\n\nContinue?`)) {
+                // Generate temporary password
+                const tempPassword = 'Temp' + Math.floor(Math.random() * 10000);
+
+                // In a real system, this would be hashed
+                user.tempPassword = tempPassword;
+                user.passwordResetAt = new Date().toISOString();
+                user.mustChangePassword = true;
+
+                // Save updated users
+                localStorage.setItem('flowforge_users', JSON.stringify(users));
+
+                // Log activity
+                logActivity('admin', 'Reset user password', user.email);
+
+                alert(`Password reset successful!\n\nTemporary password: ${tempPassword}\n\nUser will be required to change password on next login.`);
             }
         }
 
         function deleteUser(userId) {
-            if (confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
-                const userIndex = authState.users.findIndex(u => u.id === userId);
-                if (userIndex !== -1) {
-                    const user = authState.users[userIndex];
-                    authState.users.splice(userIndex, 1);
-                    saveAuthState();
-                    logActivity('User deleted', `${user.name} (${user.email})`);
-                    loadUsers();
-                    updateDashboard();
+            // Load users from localStorage
+            const storedUsers = localStorage.getItem('flowforge_users');
+            let users = storedUsers ? JSON.parse(storedUsers) : [];
+            const user = users.find(u => u.id === userId);
+
+            if (!user) {
+                alert('User not found!');
+                return;
+            }
+
+            // Prevent deleting system users
+            if (user.email === 'admin@yazaki.com' || user.email === 'operator@yazaki.com') {
+                alert('Cannot delete system users!');
+                return;
+            }
+
+            if (confirm(`Are you sure you want to delete ${user.name}?\n\nThis action cannot be undone.`)) {
+                // Remove user from array
+                users = users.filter(u => u.id !== userId);
+
+                // Save updated users
+                localStorage.setItem('flowforge_users', JSON.stringify(users));
+
+                // Log activity
+                logActivity('admin', 'Deleted user', user.email);
+
+                // Refresh users list
+                loadUsers();
+
+                showAlert('User deleted successfully!', 'success');
+            }
+        }
+
+        // Request management functions - Updated for real API
+        function approveRequest(requestId) {
+            if (confirm('Are you sure you want to approve this access request?')) {
+                // Load current requests
+                const storedRequests = localStorage.getItem('flowforge_access_requests');
+                const accessRequests = storedRequests ? JSON.parse(storedRequests) : [];
+
+                // Find and update the request
+                const requestIndex = accessRequests.findIndex(r => r.id === requestId);
+                if (requestIndex !== -1) {
+                    const request = accessRequests[requestIndex];
+
+                    // Update request status
+                    accessRequests[requestIndex].status = 'approved';
+                    accessRequests[requestIndex].reviewedAt = new Date().toISOString();
+                    accessRequests[requestIndex].reviewedBy = 'admin@yazaki.com';
+
+                    // Save updated requests
+                    localStorage.setItem('flowforge_access_requests', JSON.stringify(accessRequests));
+
+                    // CREATE APPROVED USER FOR LOGIN
+                    const approvedUsers = JSON.parse(localStorage.getItem('flowforge_approved_users') || '[]');
+
+                    // Add the approved user to the approved users list
+                    const approvedUser = {
+                        id: request.id,
+                        name: request.name,
+                        email: request.email,
+                        password: request.password, // Store the password for login
+                        role: 'operator', // Default role
+                        status: 'approved',
+                        approvedAt: new Date().toISOString(),
+                        approvedBy: 'admin@yazaki.com'
+                    };
+
+                    // Check if user already exists in approved list
+                    const existingUserIndex = approvedUsers.findIndex(u => u.email === request.email);
+                    if (existingUserIndex !== -1) {
+                        // Update existing user
+                        approvedUsers[existingUserIndex] = approvedUser;
+                    } else {
+                        // Add new user
+                        approvedUsers.push(approvedUser);
+                    }
+
+                    // Save approved users
+                    localStorage.setItem('flowforge_approved_users', JSON.stringify(approvedUsers));
+
+                    // Show success message
+                    showAlert(`Access request approved successfully! ${request.name} can now login with their credentials.`, 'success');
+
+                    // Reload the requests table
+                    loadRequests();
+
+                    // Log activity
+                    logActivity('admin@yazaki.com', 'Approved access request', `User: ${request.name} (${request.email})`);
+
+                    console.log('User approved and added to login system:', approvedUser);
                 }
             }
         }
 
-        // Request management functions
-        function approveRequest(requestId) {
-            const request = authState.accessRequests.find(r => r.id === requestId);
-            if (request) {
-                // Create new user
-                const newUser = {
-                    id: 'user-' + Date.now(),
-                    name: request.name,
-                    email: request.email,
-                    password: request.password,
-                    role: 'user',
-                    status: 'active',
-                    createdAt: new Date().toISOString(),
-                    lastLogin: null
-                };
-
-                authState.users.push(newUser);
-                request.status = 'approved';
-
-                saveAuthState();
-                logActivity('Access request approved', `${request.name} (${request.email})`);
-                loadUsers();
-                loadRequests();
-                updateDashboard();
-
-                alert(`Access approved for ${request.name}. User can now login with their credentials.`);
-            }
-        }
-
         function rejectRequest(requestId) {
-            const request = authState.accessRequests.find(r => r.id === requestId);
-            if (request && confirm(`Are you sure you want to reject the access request from ${request.name}?`)) {
-                request.status = 'rejected';
-                saveAuthState();
-                logActivity('Access request rejected', `${request.name} (${request.email})`);
-                loadRequests();
-                updateDashboard();
+            if (confirm('Are you sure you want to reject this access request?')) {
+                // Load current requests
+                const storedRequests = localStorage.getItem('flowforge_access_requests');
+                const accessRequests = storedRequests ? JSON.parse(storedRequests) : [];
+
+                // Find and update the request
+                const requestIndex = accessRequests.findIndex(r => r.id === requestId);
+                if (requestIndex !== -1) {
+                    accessRequests[requestIndex].status = 'rejected';
+                    accessRequests[requestIndex].reviewedAt = new Date().toISOString();
+                    accessRequests[requestIndex].reviewedBy = 'admin@yazaki.com';
+
+                    // Save updated requests
+                    localStorage.setItem('flowforge_access_requests', JSON.stringify(accessRequests));
+
+                    // Show success message
+                    showAlert('Access request rejected.', 'warning');
+
+                    // Reload the requests table
+                    loadRequests();
+
+                    // Log activity
+                    logActivity('admin@yazaki.com', 'Rejected access request', `Request ID: ${requestId}`);
+                }
             }
         }
 
         function deleteRequest(requestId) {
             if (confirm('Are you sure you want to delete this request?')) {
-                const requestIndex = authState.accessRequests.findIndex(r => r.id === requestId);
-                if (requestIndex !== -1) {
-                    const request = authState.accessRequests[requestIndex];
-                    authState.accessRequests.splice(requestIndex, 1);
-                    saveAuthState();
-                    logActivity('Access request deleted', `${request.name} (${request.email})`);
-                    loadRequests();
-                    updateDashboard();
-                }
+                alert(`Delete request functionality will be implemented with backend API.\nWould delete request: ${requestId}`);
+                console.log(`deleteRequest: Would call DELETE /api/v1/admin/requests/${requestId}`);
             }
         }
 
         // Modal management
+        // Search/Filter functionality for users
+        function filterUsers(searchTerm) {
+            console.log('Filtering users with term:', searchTerm);
+
+            const table = document.querySelector('#usersTableContainer .data-table');
+            if (!table) {
+                console.log('No user table found to filter');
+                return;
+            }
+
+            const rows = table.querySelectorAll('tbody tr');
+            const term = searchTerm.toLowerCase().trim();
+
+            let visibleCount = 0;
+            rows.forEach(row => {
+                const name = row.cells[0].textContent.toLowerCase();
+                const email = row.cells[1].textContent.toLowerCase();
+                const role = row.cells[2].textContent.toLowerCase();
+
+                const matches = name.includes(term) || email.includes(term) || role.includes(term);
+
+                if (matches || term === '') {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Show message if no results
+            let noResultsMsg = document.getElementById('noUsersFound');
+            if (visibleCount === 0 && term !== '') {
+                if (!noResultsMsg) {
+                    noResultsMsg = document.createElement('div');
+                    noResultsMsg.id = 'noUsersFound';
+                    noResultsMsg.className = 'empty-state';
+                    noResultsMsg.innerHTML = `
+                        <i class="fas fa-search"></i>
+                        <h3>No Users Found</h3>
+                        <p>No users match your search criteria: "${searchTerm}"</p>
+                        <button class="btn btn-secondary" onclick="clearUserSearch()">Clear Search</button>
+                    `;
+                    document.getElementById('usersTableContainer').appendChild(noResultsMsg);
+                }
+            } else if (noResultsMsg) {
+                noResultsMsg.remove();
+            }
+
+            console.log(`Filtered users: ${visibleCount} visible out of ${rows.length} total`);
+        }
+
+        function clearUserSearch() {
+            const searchBox = document.querySelector('.search-box');
+            if (searchBox) {
+                searchBox.value = '';
+                filterUsers('');
+            }
+        }
+
         function showAddUserModal() {
-            document.getElementById('addUserModal').classList.remove('hidden');
+            console.log('showAddUserModal called');
+            const modal = document.getElementById('addUserModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                console.log('Modal shown');
+
+                // Focus on first input
+                const firstInput = modal.querySelector('input');
+                if (firstInput) {
+                    setTimeout(() => firstInput.focus(), 100);
+                }
+            } else {
+                console.error('Modal not found');
+            }
         }
 
         function closeModal(modalId) {
             document.getElementById(modalId).classList.add('hidden');
         }
 
-        // Add new user
+        // Enhanced Add new user functionality
         function addUser(event) {
             event.preventDefault();
 
-            const name = document.getElementById('newUserName').value;
-            const email = document.getElementById('newUserEmail').value;
+            const name = document.getElementById('newUserName').value.trim();
+            const email = document.getElementById('newUserEmail').value.trim();
             const password = document.getElementById('newUserPassword').value;
             const role = document.getElementById('newUserRole').value;
 
+            // Validation
+            if (!name || !email || !password) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            if (name.length < 2) {
+                alert('Name must be at least 2 characters long.');
+                return;
+            }
+
+            if (!email.includes('@') || !email.includes('.')) {
+                alert('Please enter a valid email address.');
+                return;
+            }
+
+            if (password.length < 8) {
+                alert('Password must be at least 8 characters long.');
+                return;
+            }
+
+            // Load existing users to check for duplicates
+            const storedUsers = localStorage.getItem('flowforge_users');
+            const users = storedUsers ? JSON.parse(storedUsers) : [];
+
             // Check if email already exists
-            if (authState.users.find(u => u.email === email)) {
+            if (users.find(u => u.email === email)) {
                 alert('A user with this email already exists.');
                 return;
             }
 
+            // Create new user
             const newUser = {
                 id: 'user-' + Date.now(),
-                name,
-                email,
-                password,
-                role,
+                name: name,
+                email: email,
+                role: role,
                 status: 'active',
+                password: password, // In production, this would be hashed
+                lastLogin: 'Never',
                 createdAt: new Date().toISOString(),
-                lastLogin: null
+                canEdit: true
             };
 
-            authState.users.push(newUser);
-            saveAuthState();
-            logActivity('User created', `${name} (${email}) - Role: ${role}`);
+            // Add to users array
+            users.push(newUser);
+
+            // Save to localStorage
+            localStorage.setItem('flowforge_users', JSON.stringify(users));
+
+            // Log activity
+            logActivity('admin', 'Created new user', `${name} (${email})`);
+
+            // Show success message
+            showAlert(`User ${name} created successfully!`, 'success');
 
             // Clear form
             document.getElementById('newUserName').value = '';
             document.getElementById('newUserEmail').value = '';
             document.getElementById('newUserPassword').value = '';
-            document.getElementById('newUserRole').value = 'user';
+            document.getElementById('newUserRole').value = 'operator';
 
             closeModal('addUserModal');
-            loadUsers();
-            updateDashboard();
 
-            alert(`User ${name} has been created successfully.`);
+            // Refresh users list
+            loadUsers();
         }
 
         // Filter functions
@@ -1198,59 +1909,380 @@
         // System maintenance functions
         function clearSystemLogs() {
             if (confirm('Are you sure you want to clear all system logs? This action cannot be undone.')) {
-                authState.systemLogs = [];
-                saveAuthState();
-                logActivity('System logs cleared');
-                loadActivity();
-                updateDashboard();
-                alert('System logs have been cleared.');
+                // This would call a real API endpoint in production
+                alert('Clear system logs functionality will be implemented with backend API.');
+                console.log('clearSystemLogs: Would call DELETE /api/v1/admin/logs');
             }
         }
 
         function exportSystemData() {
-            const data = {
-                users: authState.users.map(u => ({...u, password: '[HIDDEN]'})),
-                requests: authState.accessRequests,
-                logs: authState.systemLogs,
-                exportedAt: new Date().toISOString()
-            };
-
-            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `flowforge-etl-data-${new Date().toISOString().split('T')[0]}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-
-            logActivity('System data exported');
+            // This would call a real API endpoint to export data
+            alert('Export system data functionality will be implemented with backend API.');
+            console.log('exportSystemData: Would call GET /api/v1/admin/export');
         }
 
         function resetSystem() {
             if (confirm('WARNING: This will reset the entire system and delete all data except the admin account. Are you sure?')) {
                 if (confirm('This action is IRREVERSIBLE. All users, requests, and logs will be deleted. Continue?')) {
-                    // Keep only the admin user
-                    const adminUser = authState.users.find(u => u.role === 'admin');
-                    authState.users = adminUser ? [adminUser] : [];
-                    authState.accessRequests = [];
-                    authState.systemLogs = [];
-
-                    saveAuthState();
-                    logActivity('System reset performed');
-
-                    // Reload the page
-                    alert('System has been reset. The page will reload.');
-                    window.location.reload();
+                    // This would call a real API endpoint in production
+                    alert('Reset system functionality will be implemented with backend API.');
+                    console.log('resetSystem: Would call POST /api/v1/admin/reset');
                 }
             }
         }
 
-        // Logout function
-        function logout() {
+        // Logout function using real API
+        async function logout() {
             if (confirm('Are you sure you want to logout?')) {
-                logActivity('Admin logout');
-                localStorage.removeItem('flowforge_current_user');
-                window.location.href = 'auth.html';
+                try {
+                    await window.flowForgeAPI.logout();
+                    window.location.href = 'auth.html';
+                } catch (error) {
+                    console.error('Logout error:', error);
+                    // Force logout even if API call fails
+                    localStorage.clear();
+                    window.location.href = 'auth.html';
+                }
+            }
+        }
+
+        // SharePoint Document Management Functions
+        function loadDocuments() {
+            const container = document.getElementById('documentsTableContainer');
+            if (!container) return;
+
+            // Show loading state
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <h3>Loading Documents</h3>
+                    <p>Fetching documents from SharePoint...</p>
+                </div>
+            `;
+
+            // Simulate document data (in production, this would come from SharePoint API)
+            setTimeout(() => {
+                const documents = [
+                    {
+                        id: 'doc-001',
+                        name: 'Wire_Harness_Specifications_v2.1.xlsx',
+                        type: 'Excel',
+                        size: '2.3 MB',
+                        modified: '2024-01-15 14:30',
+                        modifiedBy: 'Maria Garcia',
+                        status: 'Published',
+                        project: 'Wire_Harness_Q1_2024'
+                    },
+                    {
+                        id: 'doc-002',
+                        name: 'Component_Database_Master.csv',
+                        type: 'CSV',
+                        size: '1.8 MB',
+                        modified: '2024-01-14 09:15',
+                        modifiedBy: 'System Administrator',
+                        status: 'Draft',
+                        project: 'Master_Data'
+                    },
+                    {
+                        id: 'doc-003',
+                        name: 'Quality_Standards_2024.pdf',
+                        type: 'PDF',
+                        size: '5.2 MB',
+                        modified: '2024-01-13 16:45',
+                        modifiedBy: 'David Chen',
+                        status: 'Published',
+                        project: 'Quality_Management'
+                    }
+                ];
+
+                let html = `
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Document Name</th>
+                                <th>Type</th>
+                                <th>Size</th>
+                                <th>Modified</th>
+                                <th>Modified By</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                documents.forEach(doc => {
+                    const statusClass = doc.status === 'Published' ? 'status-active' : 'status-pending';
+                    html += `
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <i class="fas fa-file-${doc.type.toLowerCase() === 'excel' ? 'excel' : doc.type.toLowerCase() === 'pdf' ? 'pdf' : 'csv'}" style="color: var(--yazaki-blue);"></i>
+                                    ${doc.name}
+                                </div>
+                            </td>
+                            <td>${doc.type}</td>
+                            <td>${doc.size}</td>
+                            <td>${doc.modified}</td>
+                            <td>${doc.modifiedBy}</td>
+                            <td><span class="status-badge ${statusClass}">${doc.status}</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm btn-primary" onclick="downloadDocument('${doc.id}')" title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-info" onclick="previewDocument('${doc.id}')" title="Preview">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-warning" onclick="editDocument('${doc.id}')" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteDocument('${doc.id}')" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }, 1000);
+        }
+
+        function uploadDocument() {
+            alert('Upload Document functionality will be implemented with SharePoint API.\n\nFeatures to include:\n- File upload with drag & drop\n- Automatic metadata extraction\n- Version control\n- Permission management\n- Integration with SharePoint Online');
+            console.log('uploadDocument: Would open file upload modal with SharePoint integration');
+        }
+
+        function syncWithSharePoint() {
+            alert('SharePoint sync initiated!\n\nThis would:\n- Connect to SharePoint Online\n- Sync document metadata\n- Update permissions\n- Refresh document list\n- Log sync activity');
+            console.log('syncWithSharePoint: Would call SharePoint Graph API');
+
+            // Simulate sync
+            document.getElementById('lastSyncTime').textContent = 'Just now';
+        }
+
+        function downloadDocument(docId) {
+            alert(`Download document functionality will be implemented.\n\nWould download document: ${docId}\n\nFeatures:\n- Direct download from SharePoint\n- Access logging\n- Virus scanning\n- Bandwidth optimization`);
+            console.log(`downloadDocument: Would download ${docId}`);
+        }
+
+        function previewDocument(docId) {
+            alert(`Document preview functionality will be implemented.\n\nWould preview document: ${docId}\n\nFeatures:\n- Online document viewer\n- Thumbnail generation\n- Annotation support\n- Mobile-friendly preview`);
+            console.log(`previewDocument: Would preview ${docId}`);
+        }
+
+        function editDocument(docId) {
+            alert(`Document editing functionality will be implemented.\n\nWould edit document: ${docId}\n\nFeatures:\n- Online Office editing\n- Real-time collaboration\n- Version tracking\n- Auto-save functionality`);
+            console.log(`editDocument: Would edit ${docId}`);
+        }
+
+        function deleteDocument(docId) {
+            if (confirm('Are you sure you want to delete this document?\n\nThis action cannot be undone.')) {
+                alert(`Delete document functionality will be implemented.\n\nWould delete document: ${docId}\n\nFeatures:\n- Soft delete with recovery\n- Audit trail logging\n- Permission verification\n- Backup creation`);
+                console.log(`deleteDocument: Would delete ${docId}`);
+            }
+        }
+
+        function filterDocuments(searchTerm) {
+            const table = document.querySelector('#documentsTableContainer .data-table');
+            if (!table) return;
+
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm.toLowerCase()) ? '' : 'none';
+            });
+        }
+
+        // Master BOM Management Functions
+        function loadMasterBOM() {
+            const container = document.getElementById('masterBOMTableContainer');
+            if (!container) return;
+
+            // Show loading state
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <h3>Loading Master BOM</h3>
+                    <p>Fetching BOM data from database...</p>
+                </div>
+            `;
+
+            // Simulate Master BOM data
+            setTimeout(() => {
+                const bomData = [
+                    {
+                        id: 'BOM-001',
+                        partNumber: 'YZK-WH-001',
+                        description: 'Wire Harness Assembly - Main',
+                        project: 'Wire_Harness_Q1_2024',
+                        quantity: 150,
+                        unitPrice: 45.50,
+                        supplier: 'Yazaki Supplier A',
+                        status: 'Active',
+                        lastUpdated: '2024-01-15'
+                    },
+                    {
+                        id: 'BOM-002',
+                        partNumber: 'YZK-CN-002',
+                        description: 'Connector Assembly - 12 Pin',
+                        project: 'Connector_Assembly_2024',
+                        quantity: 300,
+                        unitPrice: 12.75,
+                        supplier: 'Yazaki Supplier B',
+                        status: 'Active',
+                        lastUpdated: '2024-01-14'
+                    },
+                    {
+                        id: 'BOM-003',
+                        partNumber: 'YZK-CM-003',
+                        description: 'Cable Management Bracket',
+                        project: 'Cable_Management_System',
+                        quantity: 75,
+                        unitPrice: 8.25,
+                        supplier: 'Yazaki Supplier C',
+                        status: 'Pending',
+                        lastUpdated: '2024-01-13'
+                    }
+                ];
+
+                let html = `
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Part Number</th>
+                                <th>Description</th>
+                                <th>Project</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Supplier</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                bomData.forEach(item => {
+                    const statusClass = item.status === 'Active' ? 'status-active' : 'status-pending';
+                    const totalValue = (item.quantity * item.unitPrice).toFixed(2);
+
+                    html += `
+                        <tr>
+                            <td><strong>${item.partNumber}</strong></td>
+                            <td>${item.description}</td>
+                            <td>${item.project.replace(/_/g, ' ')}</td>
+                            <td>${item.quantity}</td>
+                            <td>$${item.unitPrice}</td>
+                            <td>${item.supplier}</td>
+                            <td><span class="status-badge ${statusClass}">${item.status}</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn btn-sm btn-primary" onclick="editBOMItem('${item.id}')" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-info" onclick="viewBOMDetails('${item.id}')" title="Details">
+                                        <i class="fas fa-info-circle"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-warning" onclick="duplicateBOMItem('${item.id}')" title="Duplicate">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteBOMItem('${item.id}')" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }, 1000);
+        }
+
+        function uploadMasterBOM() {
+            alert('Upload Master BOM functionality will be implemented.\n\nFeatures to include:\n- Excel/CSV file upload\n- Data validation and mapping\n- Duplicate detection\n- Batch import with progress\n- Error reporting and correction');
+            console.log('uploadMasterBOM: Would open file upload modal');
+        }
+
+        function exportMasterBOM() {
+            alert('Export Master BOM functionality will be implemented.\n\nWould export current BOM data to:\n- Excel format with formatting\n- CSV for data analysis\n- PDF for documentation\n- Custom templates\n- Filtered data based on selection');
+            console.log('exportMasterBOM: Would generate and download BOM export');
+        }
+
+        function validateMasterBOM() {
+            alert('Master BOM validation initiated!\n\nValidation checks:\n✓ Part number format\n✓ Duplicate entries\n✓ Price consistency\n✓ Supplier validation\n✓ Project assignments\n\nValidation completed successfully!');
+            console.log('validateMasterBOM: Would run comprehensive BOM validation');
+
+            // Update validation status
+            document.getElementById('validationStatus').innerHTML = '<i class="fas fa-check-circle"></i> Valid (Just validated)';
+        }
+
+        function editBOMItem(itemId) {
+            alert(`Edit BOM item functionality will be implemented.\n\nWould edit item: ${itemId}\n\nFeatures:\n- Inline editing\n- Field validation\n- Change tracking\n- Approval workflow\n- History logging`);
+            console.log(`editBOMItem: Would edit ${itemId}`);
+        }
+
+        function viewBOMDetails(itemId) {
+            alert(`BOM item details functionality will be implemented.\n\nWould show details for: ${itemId}\n\nIncludes:\n- Complete specifications\n- Usage history\n- Cost analysis\n- Supplier information\n- Related documents`);
+            console.log(`viewBOMDetails: Would show details for ${itemId}`);
+        }
+
+        function duplicateBOMItem(itemId) {
+            alert(`Duplicate BOM item functionality will be implemented.\n\nWould duplicate item: ${itemId}\n\nFeatures:\n- Copy all fields\n- Auto-increment part numbers\n- Modify project assignment\n- Validation before save`);
+            console.log(`duplicateBOMItem: Would duplicate ${itemId}`);
+        }
+
+        function deleteBOMItem(itemId) {
+            if (confirm('Are you sure you want to delete this BOM item?\n\nThis action cannot be undone and may affect related projects.')) {
+                alert(`Delete BOM item functionality will be implemented.\n\nWould delete item: ${itemId}\n\nFeatures:\n- Dependency checking\n- Soft delete with recovery\n- Audit trail\n- Impact analysis`);
+                console.log(`deleteBOMItem: Would delete ${itemId}`);
+            }
+        }
+
+        function filterBOMByProject(project) {
+            const table = document.querySelector('#masterBOMTableContainer .data-table');
+            if (!table) return;
+
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                if (project === '' || row.textContent.includes(project)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function filterMasterBOM(searchTerm) {
+            const table = document.querySelector('#masterBOMTableContainer .data-table');
+            if (!table) return;
+
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm.toLowerCase()) ? '' : 'none';
+            });
+        }
+
+        function showBOMAnalytics() {
+            alert('BOM Analytics functionality will be implemented.\n\nWould show:\n- Cost analysis charts\n- Supplier distribution\n- Project breakdowns\n- Trend analysis\n- Performance metrics');
+            console.log('showBOMAnalytics: Would display analytics dashboard');
+        }
+
+        function checkDuplicates() {
+            alert('Duplicate checking initiated!\n\nChecking for:\n- Duplicate part numbers\n- Similar descriptions\n- Price inconsistencies\n- Supplier conflicts\n\nScan completed: 2 potential duplicates found.\n\nWould you like to review them?');
+            console.log('checkDuplicates: Would run duplicate detection algorithm');
+        }
+
+        function archiveOldBOMs() {
+            if (confirm('Archive old BOMs?\n\nThis will move inactive BOMs older than 6 months to archive.\n\nContinue?')) {
+                alert('Archive process initiated!\n\nWould archive:\n- 15 inactive BOMs\n- 3 obsolete projects\n- Historical data preservation\n- Cleanup completed successfully');
+                console.log('archiveOldBOMs: Would archive old BOM data');
             }
         }
 

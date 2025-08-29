@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FlowForge ETL - Authentication Portal | Yazaki Group</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="js/api-client.js"></script>
     <style>
         * {
             margin: 0;
@@ -299,6 +300,10 @@
             animation: spin 1s ease-in-out infinite;
         }
 
+        .loading.hidden {
+            display: none !important;
+        }
+
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
@@ -448,60 +453,54 @@
     </a>
 
     <script>
-        // Authentication state management
+        // Real authentication using backend API
         let authState = {
-            users: JSON.parse(localStorage.getItem('flowforge_users') || '[]'),
-            accessRequests: JSON.parse(localStorage.getItem('flowforge_requests') || '[]'),
-            currentUser: JSON.parse(localStorage.getItem('flowforge_current_user') || 'null'),
-            systemLogs: JSON.parse(localStorage.getItem('flowforge_logs') || '[]')
+            currentUser: null,
+            isLoading: false,
+            users: [],
+            accessRequests: [],
+            systemLogs: []
         };
 
-        // Initialize default admin user if none exists
-        function initializeSystem() {
-            if (authState.users.length === 0) {
-                const defaultAdmin = {
-                    id: 'admin-001',
-                    name: 'System Administrator',
-                    email: 'admin@yazaki.com',
-                    password: 'admin123', // In production, this should be hashed
-                    role: 'admin',
-                    status: 'active',
-                    createdAt: new Date().toISOString(),
-                    lastLogin: null
-                };
-                authState.users.push(defaultAdmin);
-                saveAuthState();
-                logActivity('system', 'Default admin user created');
+        // Load current user from API client
+        function loadAuthState() {
+            if (window.flowForgeAPI && window.flowForgeAPI.isAuthenticated()) {
+                authState.currentUser = window.flowForgeAPI.getCurrentUser();
+            }
+
+            // Load stored data
+            const storedRequests = localStorage.getItem('flowforge_access_requests');
+            if (storedRequests) {
+                authState.accessRequests = JSON.parse(storedRequests);
+            }
+
+            const storedLogs = localStorage.getItem('flowforge_system_logs');
+            if (storedLogs) {
+                authState.systemLogs = JSON.parse(storedLogs);
             }
         }
 
-        // Save authentication state to localStorage
+        // Save auth state to localStorage
         function saveAuthState() {
-            localStorage.setItem('flowforge_users', JSON.stringify(authState.users));
-            localStorage.setItem('flowforge_requests', JSON.stringify(authState.accessRequests));
-            localStorage.setItem('flowforge_current_user', JSON.stringify(authState.currentUser));
-            localStorage.setItem('flowforge_logs', JSON.stringify(authState.systemLogs));
+            localStorage.setItem('flowforge_access_requests', JSON.stringify(authState.accessRequests));
+            localStorage.setItem('flowforge_system_logs', JSON.stringify(authState.systemLogs));
         }
 
-        // Log system activity
-        function logActivity(userId, action, details = '') {
+        // Log activity
+        function logActivity(user, action, details = '') {
             const logEntry = {
                 id: Date.now().toString(),
-                userId,
-                action,
-                details,
-                timestamp: new Date().toISOString(),
-                ip: 'localhost' // In production, get real IP
+                user: user,
+                action: action,
+                details: details,
+                timestamp: new Date().toISOString()
             };
-            authState.systemLogs.unshift(logEntry);
-            
-            // Keep only last 1000 logs
-            if (authState.systemLogs.length > 1000) {
-                authState.systemLogs = authState.systemLogs.slice(0, 1000);
-            }
-            
+
+            authState.systemLogs.push(logEntry);
             saveAuthState();
         }
+
+        // Real API authentication - no fake user initialization needed
 
         // Show/hide forms
         function showLoginForm() {
@@ -528,74 +527,197 @@
             alert.classList.remove('hidden');
         }
 
-        // Handle login
-        function handleLogin(event) {
+        // Handle login with real API
+        async function handleLogin(event) {
             event.preventDefault();
-            
+
             const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
-            
+
+            if (!email || !password) {
+                showAlert('loginAlert', 'Please enter both email and password', 'error');
+                return;
+            }
+
             // Show loading
             document.getElementById('loginButtonText').classList.add('hidden');
             document.getElementById('loginButtonLoading').classList.remove('hidden');
             document.getElementById('loginButton').disabled = true;
-            
-            setTimeout(() => {
-                const user = authState.users.find(u => u.email === email && u.password === password);
-                
-                if (!user) {
-                    showAlert('loginAlert', 'Invalid email or password', 'error');
-                    logActivity('unknown', 'Failed login attempt', email);
-                } else if (user.status !== 'active') {
-                    showAlert('loginAlert', 'Your account is not active. Please contact administrator.', 'error');
-                    logActivity(user.id, 'Login attempt - inactive account');
-                } else {
-                    // Successful login
-                    user.lastLogin = new Date().toISOString();
-                    authState.currentUser = user;
-                    saveAuthState();
-                    logActivity(user.id, 'Successful login');
-                    
+
+            try {
+                // Use real API for authentication
+                const loginResult = await window.flowForgeAPI.login(email, password);
+
+                if (loginResult && loginResult.user) {
+                    authState.currentUser = loginResult.user;
                     showAlert('loginAlert', 'Login successful! Redirecting...', 'success');
-                    
+
+                    // Redirect based on user role
                     setTimeout(() => {
-                        if (user.role === 'admin') {
+                        if (loginResult.user.role === 'admin') {
                             window.location.href = 'admin.html';
+                        } else if (loginResult.user.role === 'operator') {
+                            window.location.href = 'complete_bom_system.html';
                         } else {
-                            window.location.href = 'yazaki_homepage.html';
+                            // Default to operator interface
+                            window.location.href = 'complete_bom_system.html';
                         }
                     }, 1500);
+                } else {
+                    showAlert('loginAlert', 'Login failed. Please check your credentials.', 'error');
                 }
-                
+
+            } catch (error) {
+                console.error('Login error:', error);
+
+                // Fallback to demo mode if API is not available
+                if (error.message.includes('fetch')) {
+                    showAlert('loginAlert', 'Backend not available. Using demo mode...', 'warning');
+
+                    // Check approved users first
+                    const approvedUsers = JSON.parse(localStorage.getItem('flowforge_approved_users') || '[]');
+                    const approvedUser = approvedUsers.find(user =>
+                        user.email === email && user.password === password && user.status === 'approved'
+                    );
+
+                    if (approvedUser) {
+                        // Login with approved user
+                        const loginUser = {
+                            id: approvedUser.id,
+                            name: approvedUser.name,
+                            email: approvedUser.email,
+                            role: approvedUser.role || 'operator',
+                            status: 'active'
+                        };
+
+                        authState.currentUser = loginUser;
+                        localStorage.setItem('flowforge_user', JSON.stringify(loginUser));
+                        localStorage.setItem('flowforge_current_user', JSON.stringify(loginUser));
+
+                        showAlert('loginAlert', `Welcome back, ${loginUser.name}! Redirecting...`, 'success');
+
+                        setTimeout(() => {
+                            if (loginUser.role === 'admin') {
+                                window.location.href = 'admin.html';
+                            } else {
+                                window.location.href = 'complete_bom_system.html';
+                            }
+                        }, 1500);
+                    }
+                    // Demo credentials for development
+                    else if ((email === 'admin@yazaki.com' && password === 'admin123') ||
+                        (email === 'operator@yazaki.com' && password === 'operator123')) {
+
+                        const demoUser = {
+                            id: email.includes('admin') ? 'admin-001' : 'operator-001',
+                            name: email.includes('admin') ? 'Demo Admin' : 'Demo Operator',
+                            email: email,
+                            role: email.includes('admin') ? 'admin' : 'operator',
+                            status: 'active'
+                        };
+
+                        authState.currentUser = demoUser;
+                        localStorage.setItem('flowforge_user', JSON.stringify(demoUser));
+                        localStorage.setItem('flowforge_current_user', JSON.stringify(demoUser));
+
+                        setTimeout(() => {
+                            if (demoUser.role === 'admin') {
+                                window.location.href = 'admin.html';
+                            } else {
+                                window.location.href = 'complete_bom_system.html';
+                            }
+                        }, 1500);
+                    } else {
+                        showAlert('loginAlert', 'Invalid credentials. Please check your email and password, or request access if you haven\'t been approved yet.', 'error');
+                    }
+                } else {
+                    showAlert('loginAlert', 'Login failed: ' + error.message, 'error');
+                }
+            } finally {
                 // Hide loading
                 document.getElementById('loginButtonText').classList.remove('hidden');
                 document.getElementById('loginButtonLoading').classList.add('hidden');
                 document.getElementById('loginButton').disabled = false;
-            }, 1000);
+            }
         }
 
         // Handle access request
-        function handleAccessRequest(event) {
+        async function handleAccessRequest(event) {
             event.preventDefault();
-            
+
             const name = document.getElementById('requestName').value;
             const email = document.getElementById('requestEmail').value;
             const password = document.getElementById('requestPassword').value;
             const reason = document.getElementById('requestReason').value;
-            
-            // Check if email already exists
-            if (authState.users.find(u => u.email === email) || 
-                authState.accessRequests.find(r => r.email === email)) {
-                showAlert('requestAlert', 'An account or request with this email already exists', 'error');
+
+            // Validate inputs
+            if (!name || !email || !password || !reason) {
+                showAlert('requestAlert', 'Please fill in all fields', 'error');
                 return;
             }
-            
+
+            // Check if email already exists in local requests
+            if (authState.accessRequests.find(r => r.email === email)) {
+                showAlert('requestAlert', 'A request with this email already exists', 'error');
+                return;
+            }
+
+            // Check if it's a known system email
+            if (email === 'admin@yazaki.com' || email === 'operator@yazaki.com') {
+                showAlert('requestAlert', 'This email is already registered. Please use the login form.', 'error');
+                return;
+            }
+
             // Show loading
             document.getElementById('requestButtonText').classList.add('hidden');
             document.getElementById('requestButtonLoading').classList.remove('hidden');
             document.getElementById('requestButton').disabled = true;
-            
-            setTimeout(() => {
+
+            try {
+                // Try to submit via API first
+                if (window.flowForgeAPI) {
+                    const result = await window.flowForgeAPI.submitAccessRequest(name, email, password, reason);
+
+                    if (result.success) {
+                        showAlert('requestAlert', result.message, 'success');
+
+                        // Also store locally for admin to see
+                        const request = {
+                            id: result.requestId || Date.now().toString(),
+                            name,
+                            email,
+                            password,
+                            reason,
+                            status: 'pending',
+                            requestedAt: new Date().toISOString()
+                        };
+
+                        authState.accessRequests.push(request);
+                        saveAuthState();
+                        logActivity('system', 'New access request', `${name} (${email})`);
+
+                        // Clear form
+                        document.getElementById('requestName').value = '';
+                        document.getElementById('requestEmail').value = '';
+                        document.getElementById('requestPassword').value = '';
+                        document.getElementById('requestReason').value = '';
+
+                        setTimeout(() => {
+                            showLoginForm();
+                        }, 3000);
+                    } else {
+                        showAlert('requestAlert', result.message || 'Request submission failed', 'error');
+                    }
+                } else {
+                    throw new Error('API not available');
+                }
+
+            } catch (error) {
+                console.error('Access request error:', error);
+
+                // Fallback to local storage
+                showAlert('requestAlert', 'Backend not available. Request saved locally for admin review.', 'warning');
+
                 const request = {
                     id: Date.now().toString(),
                     name,
@@ -605,44 +727,122 @@
                     status: 'pending',
                     requestedAt: new Date().toISOString()
                 };
-                
+
                 authState.accessRequests.push(request);
                 saveAuthState();
-                logActivity('system', 'New access request', `${name} (${email})`);
-                
-                showAlert('requestAlert', 'Access request submitted successfully! You will be notified when approved.', 'success');
-                
+                logActivity('system', 'New access request (offline)', `${name} (${email})`);
+
                 // Clear form
                 document.getElementById('requestName').value = '';
                 document.getElementById('requestEmail').value = '';
                 document.getElementById('requestPassword').value = '';
                 document.getElementById('requestReason').value = '';
-                
+
+                setTimeout(() => {
+                    showLoginForm();
+                }, 3000);
+
+            } finally {
                 // Hide loading
                 document.getElementById('requestButtonText').classList.remove('hidden');
                 document.getElementById('requestButtonLoading').classList.add('hidden');
                 document.getElementById('requestButton').disabled = false;
-                
-                setTimeout(() => {
-                    showLoginForm();
-                }, 3000);
-            }, 1000);
+            }
         }
 
-        // Check if user is already logged in
+        // Check if user is already logged in using real API
         function checkAuthStatus() {
-            if (authState.currentUser) {
+            loadAuthState();
+
+            if (window.flowForgeAPI && window.flowForgeAPI.isAuthenticated() && authState.currentUser) {
                 if (authState.currentUser.role === 'admin') {
                     window.location.href = 'admin.html';
+                } else if (authState.currentUser.role === 'operator') {
+                    window.location.href = 'complete_bom_system.html';
                 } else {
-                    window.location.href = 'yazaki_homepage.html';
+                    // Default to operator interface
+                    window.location.href = 'complete_bom_system.html';
                 }
             }
         }
 
+        // Clear old data and reset system (admin only - hidden functionality)
+        function resetSystem() {
+            if (confirm('⚠️ ADMIN ONLY: This will clear ALL system data including users, logs, and settings.\n\nThis action cannot be undone!\n\nAre you sure you want to proceed?')) {
+                if (confirm('🔒 FINAL CONFIRMATION: Type "RESET" in the next prompt to confirm system reset.')) {
+                    const confirmation = prompt('Type "RESET" to confirm:');
+                    if (confirmation === 'RESET') {
+                        localStorage.clear();
+                        authState = {
+                            users: [],
+                            accessRequests: [],
+                            currentUser: null,
+                            systemLogs: []
+                        };
+                        initializeSystem();
+                        alert('✅ System has been reset successfully. Page will reload.');
+                        location.reload();
+                    } else {
+                        alert('❌ Reset cancelled - incorrect confirmation.');
+                    }
+                } else {
+                    alert('❌ Reset cancelled.');
+                }
+            }
+        }
+
+        // Hidden admin reset functionality (Ctrl+Shift+R+E+S+E+T)
+        let resetKeySequence = [];
+        const resetSequence = ['KeyR', 'KeyE', 'KeyS', 'KeyE', 'KeyT'];
+
+        document.addEventListener('keydown', function(e) {
+            // Only activate if Ctrl+Shift is held
+            if (e.ctrlKey && e.shiftKey) {
+                resetKeySequence.push(e.code);
+
+                // Keep only the last 5 keys
+                if (resetKeySequence.length > 5) {
+                    resetKeySequence.shift();
+                }
+
+                // Check if sequence matches
+                if (resetKeySequence.length === 5 &&
+                    resetKeySequence.every((key, index) => key === resetSequence[index])) {
+                    resetKeySequence = []; // Reset sequence
+                    resetSystem();
+                }
+            } else {
+                resetKeySequence = []; // Reset if modifiers not held
+            }
+        });
+
         // Initialize system on page load
         document.addEventListener('DOMContentLoaded', function() {
-            initializeSystem();
+            // Initialize login button state
+            const loginButton = document.getElementById('loginButton');
+            const loginButtonText = document.getElementById('loginButtonText');
+            const loginButtonLoading = document.getElementById('loginButtonLoading');
+
+            if (loginButton && loginButtonText && loginButtonLoading) {
+                loginButton.disabled = false;
+                loginButtonText.classList.remove('hidden');
+                loginButtonLoading.classList.add('hidden');
+            }
+
+            // Check API health
+            if (window.flowForgeAPI) {
+                window.flowForgeAPI.getSystemHealth()
+                    .then(health => {
+                        console.log('Backend API Status:', health);
+                        if (health.status === 'error') {
+                            console.warn('Backend API not available, using demo mode');
+                        }
+                    })
+                    .catch(error => {
+                        console.warn('Backend API not available:', error.message);
+                    });
+            }
+
             checkAuthStatus();
         });
     </script>

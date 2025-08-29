@@ -40,5 +40,5 @@ pytest-cov==4.1.0
 # File handling
 aiofiles==23.2.1
 
-# CORS
-python-cors==1.7.0
+# CORS (handled by FastAPI built-in CORSMiddleware)
+# python-cors package removed - not needed

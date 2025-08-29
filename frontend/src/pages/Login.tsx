@@ -8,7 +8,6 @@ import {
   Typography,
   Space,
   Alert,
-  Divider,
 } from 'antd';
 import { motion } from 'framer-motion';
 import {
@@ -53,7 +52,9 @@ const Login: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-800 flex items-center justify-center p-4">
       {/* Background Pattern */}
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.03"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-20" />
+      <div className="absolute inset-0 opacity-20" style={{
+        backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+      }} />
 
       <div className="relative w-full max-w-6xl mx-auto grid lg:grid-cols-2 gap-8 items-center">
         {/* Left Side - Branding */}
@@ -217,28 +218,7 @@ const Login: React.FC = () => {
               </Form.Item>
             </Form>
 
-            <Divider className="!my-6">
-              <Text className="text-gray-400 text-sm">Demo Access</Text>
-            </Divider>
 
-            <div className="bg-gray-50 rounded-lg p-4">
-              <div className="text-center space-y-3">
-                <Text type="secondary" className="block font-medium">
-                  Demo Credentials:
-                </Text>
-                <div className="space-y-2">
-                  <div className="bg-white rounded-md p-2 border">
-                    <Text code className="text-xs">admin@flowforge.com / admin123</Text>
-                  </div>
-                  <div className="bg-white rounded-md p-2 border">
-                    <Text code className="text-xs">operator@flowforge.com / operator123</Text>
-                  </div>
-                  <div className="bg-white rounded-md p-2 border">
-                    <Text code className="text-xs">viewer@flowforge.com / viewer123</Text>
-                  </div>
-                </div>
-              </div>
-            </div>
           </Card>
 
           <motion.div
