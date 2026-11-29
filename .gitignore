@@ -1,0 +1,6 @@
+# Local environment files: never commit real configuration or secrets.
+# Copy the matching .env.example and fill in your own values.
+.env
+.env.local
+.env.*.local
+!.env.example
