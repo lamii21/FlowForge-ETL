@@ -4,3 +4,8 @@
 .env.local
 .env.*.local
 !.env.example
+
+# Dependencies and build artifacts: reinstall with `npm install` / `pip install`.
+node_modules/
+__pycache__/
+*.pyc
